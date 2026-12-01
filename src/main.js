@@ -60,7 +60,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Space' || e.code === 'Enter') inp.door = true;
   if (e.code === 'KeyR') inp.reverseToggle = true;
   if (e.code === 'KeyH') audio.horn();
-  if (e.code === 'KeyC') { game.bus.look.yaw = 0; game.bus.look.pitch = -0.06; }
+  if (e.code === 'KeyC') { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; }
   if (e.code === 'KeyM') { audio.setMuted(!audio.muted); hud.toast(audio.muted ? '消音' : 'サウンドON'); }
   if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
 });
@@ -77,7 +77,8 @@ canvas.addEventListener('pointermove', (e) => {
   drag.x = e.clientX; drag.y = e.clientY;
 });
 canvas.addEventListener('pointerup', () => drag = null);
-canvas.addEventListener('dblclick', () => { if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.06; } });
+canvas.addEventListener('pointercancel', () => drag = null);
+canvas.addEventListener('dblclick', () => { if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; } });
 // touch buttons
 document.querySelectorAll('[data-t]').forEach(btn => {
   const k = btn.dataset.t;
@@ -184,7 +185,7 @@ async function startStage(stage) {
   show('brief-screen'); state = 'brief';
   renderer.compile(scene, camera);
 }
-function beginDriving() { if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.06; } show('hud-screen'); state = 'play'; paused = false; hud.toast('Spaceでドア開閉 ・ 矢印キーで運転', 'info'); }
+function beginDriving() { if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; } show('hud-screen'); state = 'play'; paused = false; hud.toast('Spaceでドア開閉 ・ 矢印キーで運転', 'info'); }
 function togglePause() {
   if (state !== 'play') return; paused = !paused;
   $('pause-screen').classList.toggle('hidden', !paused);
@@ -239,6 +240,7 @@ function frame(now) {
     menuT += dt; game.bus.look.yaw = Math.sin(menuT * 0.3) * 0.5; game.city.update(dt, menuT);
   }
   if (state === 'result' || (state === 'play' && paused)) { /* frozen */ }
+  if (!drag && state === 'play') { const L = game.bus.look, k = Math.min(1, dt * 1.8); L.yaw += (0 - L.yaw) * k; L.pitch += (-0.1 - L.pitch) * k; }
   game.bus.sync(dt, camera);
   game.bus.rainOnGlass(dt, game.rain ? 1 : 0); game.bus.updateFx(dt);
   sky.position.copy(game.bus.group.position);

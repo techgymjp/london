@@ -27,7 +27,7 @@ export class Bus {
     this.aLong = 0; this.aLat = 0; this.yawRate = 0;
     this.group = new THREE.Group();
     this.head = new THREE.Object3D();
-    this.look = { yaw: 0, pitch: -0.06 };
+    this.look = { yaw: 0, pitch: -0.1 };
     this.sway = { roll: 0, pitch: 0, rv: 0, pv: 0, bump: 0 };
     this.interior = new THREE.Group();
     this.group.add(this.interior);
@@ -110,7 +110,11 @@ export class Bus {
   }
 
   buildInterior() {
-    const s = this.spec, I = INTERIOR[this.type];
+    const s = this.spec, I = { ...INTERIOR[this.type] };
+    // exaggerate the top-deck height a little and give a deeper windscreen so you look down on the street
+    const LIFT = 0.42;
+    for (const k of ['floor', 'ceil', 'winB', 'winT', 'sideB', 'sideT']) I[k] += LIFT;
+    I.winB -= 0.28; I.sideB -= 0.12;
     const g = this.interior;
     const L = (o) => new THREE.MeshLambertMaterial(o);
     const wood = TX.woodTexture();
@@ -184,7 +188,7 @@ export class Bus {
       }
     }
     // our own seat is taken by the player (front-left, window)
-    for (const s of this.seats) if (s.row === 0 && s.side === -1) s.taken = true;
+    for (const s of this.seats) if (s.row === 0) s.taken = true; // keep the front row clear for the view
     // stairwell railing
     if (this.type === 'modern' || this.type === 'special') {
       const z0 = zF + 0.95 + pitchS * 2 - 0.3, z1 = zF + 0.95 + pitchS * 3 + 0.3;
@@ -214,7 +218,7 @@ export class Bus {
       plate.position.set(0, I.ceil - 0.12, zF + 0.03); g.add(plate);
     }
     // eye position: front-left seat
-    this.eye = new THREE.Vector3(-hw + 0.58, I.floor + 1.14, zF + 1.0);
+    this.eye = new THREE.Vector3(0, I.floor + 1.14, zF + 1.35); // centre of the front window, looking straight down the road
     this.I = I;
     // upper deck passengers (instanced)
     const bodyG = new THREE.CapsuleGeometry(0.2, 0.55, 3, 8); bodyG.translate(0, 0.55, 0);
