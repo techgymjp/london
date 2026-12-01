@@ -66,7 +66,8 @@ ul, ol { padding-left: 20px; margin: 6px 0; } li { margin: 4px 0; line-height: 1
 .lbl { font-size: 10px; letter-spacing: 0.08em; opacity: 0.7; }
 .stopname { font-size: 18px; font-weight: 700; } .stopjp { font-size: 12px; opacity: 0.85; }
 .stopmeta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--accent); margin-top: 2px; }
-.bell { color: #ff5c4a; font-weight: 700; font-size: 12px; animation: blink 1s infinite; }
+.bell { display: inline-block; margin-top: 4px; padding: 3px 10px; border-radius: 6px; background: #d81e2c; color: #fff; font-weight: 900; font-size: 19px; letter-spacing: 0.02em; box-shadow: 0 0 10px rgba(255,60,70,0.6); animation: blink 1s infinite; }
+@media (max-width: 480px), (orientation: landscape) and (max-height: 500px) { .bell { font-size: 17px; padding: 2px 8px; } }
 @keyframes blink { 50% { opacity: 0.35; } }
 .hud-tc { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; }
 .nav { display: flex; align-items: center; gap: 10px; background: var(--panel); border-radius: 10px; padding: 6px 14px 6px 8px; }
@@ -319,3 +320,15 @@ body.touch .touchpad .door-lever .dl-zone { font-size: min(18px, 4.6vw); }
 @media (orientation: landscape) and (max-height: 500px) { .stopres { top: 64%; padding: 8px 20px; } .stopres .rank { font-size: 28px; } }
 /* small screens: at most two messages at once so they never reach the controls */
 @media (max-width: 700px), (max-height: 500px) { .toasts .toast:nth-child(n+3) { display: none; } .toast { font-size: 13px; padding: 6px 12px; } }
+
+/* ---------- boarding panel ---------- */
+.boardpanel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, 86vw); text-align: center; border-radius: 16px; padding: 14px 18px; background: rgba(18,22,28,0.92); border: 3px solid #c96b16; pointer-events: none; }
+.bp-title { font-size: 22px; font-weight: 900; }
+.bp-lines { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin: 8px 0; font-size: 19px; font-weight: 800; color: var(--accent); }
+.bp-bar { height: 10px; border-radius: 5px; background: #333; overflow: hidden; } .bp-bar div { height: 100%; background: #e8902a; transition: width 0.3s; }
+.bp-sub { margin-top: 8px; font-size: 14px; opacity: 0.9; }
+.boardpanel.bp-done { border-color: #ff3b46; background: rgba(150, 18, 28, 0.94); animation: bpPulse 0.8s ease-in-out infinite; }
+.boardpanel.bp-done .bp-lines { color: #fff; font-size: 24px; } .boardpanel.bp-done .bp-bar { display: none; } .boardpanel.bp-done .bp-sub { font-size: 17px; font-weight: 800; color: #ffe08a; }
+@keyframes bpPulse { 50% { box-shadow: 0 0 26px 8px rgba(255, 59, 70, 0.7); transform: translate(-50%, -50%) scale(1.03); } }
+@media (orientation: landscape) and (max-height: 500px) { .boarding .hud-tc { visibility: hidden; } .boardpanel { top: 102px; transform: translateX(-50%); padding: 5px 14px; } .boardpanel.bp-done { animation-name: bpPulseL; } .bp-sub { margin-top: 4px; font-size: 13px; } .bp-title { font-size: 18px; } .bp-lines { font-size: 16px; margin: 4px 0; } .boardpanel.bp-done .bp-lines { font-size: 20px; } }
+@keyframes bpPulseL { 50% { box-shadow: 0 0 26px 8px rgba(255, 59, 70, 0.7); } }

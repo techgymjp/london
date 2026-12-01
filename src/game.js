@@ -437,6 +437,7 @@ export class Game {
   }
   finishBoarding(s) {
     this.door = 'done';
+    this.audio.chime?.();
     const msg = s.terminus ? t('msg.terminus') : t('msg.boarded', { on: this.stopStats.on, off: this.stopStats.off });
     this.toast(msg, 'good');
   }

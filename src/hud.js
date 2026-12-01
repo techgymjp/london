@@ -29,6 +29,7 @@ export class Hud {
       <div class="dock-row"><span><span data-i18n="hud.dockAlong"></span> <b id="h-dockalong"></b></span><span><span data-i18n="hud.dockGap"></span> <b id="h-dockgap"></b></span></div>
     </div>
     <div id="h-toasts" class="toasts"></div>
+    <div id="h-board" class="boardpanel hidden"><div id="hb-title" class="bp-title"></div><div id="hb-lines" class="bp-lines"></div><div class="bp-bar"><div id="hb-bar"></div></div><div id="hb-sub" class="bp-sub"></div></div>
     <div id="h-stopres" class="stopres hidden"></div>`;
     this.$ = (id) => root.querySelector('#' + id);
   }
@@ -96,8 +97,34 @@ export class Hud {
       $('h-dockgap').textContent = d.gap.toFixed(2) + ' m';
       $('h-dockgap').className = d.gap <= 0.35 ? 'good' : d.gap <= 1.2 ? 'ok' : 'bad';
     } else dock.classList.add('hidden');
+    this.boardPanel(g);
     this.minimap(g);
     this.stackTop();
+  }
+  // big centre panel while passengers get on/off, then a clear "close the doors" prompt
+  boardPanel(g) {
+    const el = this.$('h-board'), s = g.stops[g.nextStop];
+    const show = !!s && g.door !== 'closed';
+    this.root.classList.toggle('boarding', show);
+    if (!show) { el.classList.add('hidden'); this._bpTotal = 0; return; }
+    const off = g.pax.filter(p => p.dest === g.nextStop).length;
+    const on = s.waitingCount + g.walkers.length;
+    const left = off + on;
+    if (!this._bpTotal || left > this._bpTotal) this._bpTotal = Math.max(1, left);
+    el.classList.remove('hidden');
+    if (g.door === 'boarding') {
+      el.className = 'boardpanel bp-busy';
+      this.$('hb-title').textContent = t('bp.title');
+      this.$('hb-lines').innerHTML = `<span>⬇ ${t('bp.off', { n: off })}</span><span>⬆ ${t('bp.on', { n: on })}</span>`;
+      this.$('hb-bar').style.width = Math.round(100 * (1 - left / this._bpTotal)) + '%';
+      this.$('hb-sub').textContent = t('bp.wait');
+    } else {
+      el.className = 'boardpanel bp-done';
+      this.$('hb-title').textContent = s.terminus ? t('msg.terminus') : t('bp.done');
+      this.$('hb-lines').innerHTML = s.terminus ? '' : `<span>${t('bp.close')}</span>`;
+      this.$('hb-bar').style.width = '100%';
+      this.$('hb-sub').textContent = s.terminus ? '' : t('bp.closeHint');
+    }
   }
   // in portrait the top panels sit in a column; place each under the previous one using real heights
   stackTop() {

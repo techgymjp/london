@@ -52,5 +52,6 @@ export class Audio {
   thump(v = 1) { this.tone(60, 0.35, 'sine', 0.5 * v); this.noise(0.2, 300, 1, 0.3 * v, 'lowpass'); }
   branch() { for (let i = 0; i < 6; i++) this.noise(0.12, 2500 + Math.random() * 3000, 2, 0.12, 'bandpass', i * 0.05); }
   gasp() { this.noise(0.3, 900, 3, 0.08); }
+  chime() { this.tone(988, 0.9, 'sine', 0.22); this.tone(784, 1.2, 'sine', 0.22, 0.45); } // "ding-dong": boarding finished
   ding() { this.tone(1760, 0.25, 'sine', 0.15); }
 }

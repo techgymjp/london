@@ -61,9 +61,12 @@ const D = {
   'res.rewinds': ['やり直し {n}回', 'Rewinds used: {n}'], 'share.rewinds': [' やり直し{n}回', ' (rewinds: {n})'],
   'door.o': ['開', 'OPEN'], 'door.c': ['閉', 'CLOSE'], 'door.front': ['前扉', 'DOORS'],
   'door.idle': ['ドア', 'DOOR'], 'door.open': ['ドアを<br>開ける', 'OPEN<br>DOORS'], 'door.boarding': ['乗降中…', 'Boarding…'], 'door.close': ['ドアを<br>閉める', 'CLOSE<br>DOORS'],
+  'bp.title': ['乗降中…', 'Passengers getting on and off…'], 'bp.off': ['降りる人 あと{n}人', '{n} getting off'], 'bp.on': ['乗る人 あと{n}人', '{n} getting on'],
+  'bp.wait': ['全員が乗り降りするまで待ちましょう', 'Wait until everyone is on or off'], 'bp.done': ['乗降完了！', 'All aboard!'],
+  'bp.close': ['ドアを閉めて発車', 'Close the doors and go'], 'bp.closeHint': ['Space キーでドアを閉める', 'Press Space to close the doors'], 'bp.closeHint.touch': ['▲ スイッチの「閉」を押す', '▲ Tap CLOSE on the door switch'],
   // ---- HUD ----
   'hud.next': ['次の停留所 NEXT STOP', 'NEXT STOP'], 'hud.timetable': ['時刻表', 'Timetable'], 'hud.pax': ['乗客', 'Passengers'], 'hud.sat': ['満足度', 'Satisfaction'],
-  'hud.stopping': ['● STOPPING 次止まります', '● BUS STOPPING'], 'hud.dist': ['あと {d} m', '{d} m to go'], 'hud.distShort': ['あと<b>{d}</b>m', '<b>{d}</b> m'], 'hud.arrived': ['到着', 'Arrived'],
+  'hud.stopping': ['🔔 次止まります', '🔔 BUS STOPPING'], 'hud.dist': ['あと {d} m', '{d} m to go'], 'hud.distShort': ['あと<b>{d}</b>m', '<b>{d}</b> m'], 'hud.arrived': ['到着', 'Arrived'],
   'hud.waiting': ['待ち {n}人', '{n} waiting'], 'hud.noone': ['待ちなし', 'nobody waiting'],
   'hud.doorClosed': ['ドア 閉', 'Doors closed'], 'hud.doorBoarding': ['ドア 開・乗降中', 'Doors open · boarding'], 'hud.doorDone': ['ドア 開・Spaceで閉', 'Doors open · Space to close'],
   'hud.dock': ['停車位置', 'Stopping position'], 'hud.dockAlong': ['前後', 'Position'], 'hud.dockGap': ['縁石まで', 'To kerb'],
