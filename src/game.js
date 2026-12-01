@@ -149,6 +149,8 @@ export class Game {
     const before = b.saveState();
     b.grip = this.rain ? 0.72 : 1;
     b.update(dt, inp, this.door !== 'closed');
+    if (b.gearEvent === 'R') this.toast('バック（R）に入りました。↓でバック、止まってから↑で前進', 'info');
+    if (b.gearEvent === 'D') this.toast('ドライブ（D）', 'info');
     const c = b.centre();
     Object.assign(b.obb, { x: c.x, z: c.z, yaw: b.yaw, v: Math.abs(b.v) });
     this.collisions(dt, before);
@@ -186,7 +188,13 @@ export class Game {
     }
     for (const s of this.traffic.parked) { if (Math.abs(s.x - obb.x) > 15 || Math.abs(s.z - obb.z) > 15) continue; if (obbOverlap(obb, s)) { hitStatic = s; break; } }
     if (blocked || hitStatic) {
-      b.restore(before); const sp = Math.abs(b.v); b.v = -Math.sign(b.v) * Math.min(0.5, sp * 0.1);
+      this.stuckT = (this.stuckT || 0) + dt;
+      if (this.stuckT > 1.2 && (!this.cool.stuck || this.cool.stuck < this.time)) { this.toast(b.reverse ? '↓でバックして離れましょう' : '動けない時は ↓ を長押しでバック（またはRキー）', 'warn'); this.cool.stuck = this.time + 5; }
+      // if the previous pose was already touching (e.g. after a reset), let the bus move away instead of freezing it
+      const cur = b.saveState(); b.restore(before);
+      const prevBad = b.perimeter().some(p => net.classify(p.x, p.z) === 2);
+      if (prevBad) { b.restore(cur); b.v *= 0.5; return; }
+      const sp = Math.abs(b.v); b.v = -Math.sign(b.v) * Math.min(0.5, sp * 0.1);
       b.sway.bump = Math.min(1, 0.3 + sp * 0.12);
       if (sp > 0.5) {
         this.audio.thump(Math.min(1, sp / 8));
@@ -195,7 +203,10 @@ export class Game {
       }
       return;
     }
-    if (kerb && Math.abs(b.v) > 0.3) {
+    this.stuckT = 0;
+    const wasOnKerb = this.onKerb; this.onKerb = !!kerb;
+    if (kerb && wasOnKerb) { b.v *= 0.995; }
+    else if (kerb && Math.abs(b.v) > 0.3) {
       const isRearWheel = kerb.tag === 'wheel-rl' || kerb.tag === 'wheel-rr';
       b.sway.bump = Math.max(b.sway.bump, 0.5); b.v *= 0.985;
       if (isRearWheel) { if (this.penalty('kerb', '後輪が縁石に乗り上げた！（内輪差に注意）', 15, 4)) this.audio.thump(0.5); }

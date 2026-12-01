@@ -69,6 +69,13 @@ export class Bus {
     const target = ((inp.left ? 1 : 0) - (inp.right ? 1 : 0)) * vmax + (inp.steerAxis || 0) * vmax;
     const rate = (Math.sign(target) !== Math.sign(this.steer) || target === 0) ? 1.8 : 1.0;
     const d = target - this.steer; this.steer += Math.sign(d) * Math.min(Math.abs(d), rate * dt);
+    // automatic gear change at standstill: hold ↓ to engage reverse, ↑ to go forward again
+    this.gearEvent = null;
+    const still = Math.abs(this.v) < 0.05;
+    if (still && !this.reverse && inp.brake && !inp.throttle) { this.revHold = (this.revHold || 0) + dt; if (this.revHold > 0.45) { this.reverse = true; this.revHold = 0; this.gearEvent = 'R'; } }
+    else if (still && this.reverse && inp.throttle && !inp.brake) { this.reverse = false; this.gearEvent = 'D'; }
+    else this.revHold = 0;
+    if (this.reverse) { inp = { ...inp, throttle: inp.brake, brake: inp.throttle, throttleAxis: inp.brakeAxis, brakeAxis: inp.throttleAxis }; }
     // longitudinal
     const prevV = this.v;
     let a;
