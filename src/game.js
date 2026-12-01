@@ -340,20 +340,24 @@ export class Game {
     const g = this.stopGeom(s);
     s.geom = onLeg ? g : null;
     this.dock = onLeg && g.along > -70 && g.along < 15 ? g : null;
+    this.canOpen = this.door === 'closed' && onLeg && g.along >= -9 && g.along <= 7 && Math.abs(b.v) < 0.15 && g.gap <= 2.4;
     // stop request bell
     if (!this.bell && onLeg && g.along > -260 && this.pax.some(p => p.dest === this.nextStop)) {
       this.bell = true; this.audio.bell(); this.toast(t('msg.bell'), 'info');
       for (const p of this.pax) if (p.dest === this.nextStop && p.upper && p.state === 'seated') { p.state = 'leaving'; p.seat.taken = false; p.t = Math.random() * 2; }
       this.updateDisplay();
     }
-    if (inp.door) {
-      if (this.door === 'closed') {
+    // explicit OPEN / CLOSE switch (touch) or toggle (Space)
+    const wantOpen = inp.doorOpen || (inp.door && this.door === 'closed');
+    const wantClose = inp.doorClose || (inp.door && this.door !== 'closed');
+    if (wantOpen && this.door === 'closed') {
+      {
         if (!onLeg || g.along < -9 || g.along > 7) this.toast(t('msg.notStop'), 'warn');
         else if (Math.abs(b.v) > 0.15) this.toast(t('msg.stopFully'), 'warn');
         else if (g.gap > 2.4) this.toast(t('msg.tooFar'), 'warn');
         else this.openDoors(s, g);
-      } else if (this.door === 'done' || this.door === 'boarding') this.closeDoors(s);
-    }
+      }
+    } else if (wantClose && (this.door === 'done' || this.door === 'boarding')) this.closeDoors(s);
     if (this.door === 'boarding') {
       this.boardTimer -= dt;
       if (this.boardTimer <= 0) {

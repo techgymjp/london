@@ -63,7 +63,16 @@ export class Hud {
     $('h-speed').textContent = Math.round(mph); $('h-speed').className = mph > 23 ? 'over' : '';
     $('h-gear').textContent = b.reverse ? 'R' : 'D'; $('h-gear').className = 'gear' + (b.reverse ? ' rev' : '');
     const door = t({ closed: 'hud.doorClosed', boarding: 'hud.doorBoarding', done: 'hud.doorDone' }[g.door]);
-    $('h-door').textContent = door; $('h-door').className = 'door' + (g.door !== 'closed' ? ' open' : '');
+    // door state: idle / ready to open (yellow, pulsing) / boarding (orange) / must close (red, pulsing)
+    const ds = g.door === 'done' ? 'close' : g.door === 'boarding' ? 'boarding' : g.canOpen ? 'open' : 'idle';
+    $('h-door').textContent = ds === 'close' ? t('door.close').replace('<br>', '') : ds === 'open' ? t('door.open').replace('<br>', '') : door; $('h-door').className = 'door ds-' + ds;
+    // door lever switch (touch): knob up = closed, down = open; the side that needs pressing flashes
+    const sw = document.getElementById('door-switch');
+    if (sw && sw.dataset.state !== ds) {
+      sw.dataset.state = ds;
+      sw.className = 'door-lever st-' + ds;
+      if (ds === 'close' && navigator.vibrate) navigator.vibrate([120, 80, 120]);
+    }
     // nav
     const n = g.nav;
     if (n) {

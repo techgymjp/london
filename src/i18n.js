@@ -59,6 +59,8 @@ const D = {
   'rw.offer': ['📺 広告を見て、事故の少し前からやり直す（残り{n}回）', '📺 Watch an ad to rewind to just before it happened ({n} left)'],
   'rw.done': ['少し前に戻りました。慎重に運転しよう！', 'Rewound a few seconds. Drive carefully!'],
   'res.rewinds': ['やり直し {n}回', 'Rewinds used: {n}'], 'share.rewinds': [' やり直し{n}回', ' (rewinds: {n})'],
+  'door.o': ['開', 'OPEN'], 'door.c': ['閉', 'CLOSE'], 'door.front': ['前扉', 'DOORS'],
+  'door.idle': ['ドア', 'DOOR'], 'door.open': ['ドアを<br>開ける', 'OPEN<br>DOORS'], 'door.boarding': ['乗降中…', 'Boarding…'], 'door.close': ['ドアを<br>閉める', 'CLOSE<br>DOORS'],
   // ---- HUD ----
   'hud.next': ['次の停留所 NEXT STOP', 'NEXT STOP'], 'hud.timetable': ['時刻表', 'Timetable'], 'hud.pax': ['乗客', 'Passengers'], 'hud.sat': ['満足度', 'Satisfaction'],
   'hud.stopping': ['● STOPPING 次止まります', '● BUS STOPPING'], 'hud.dist': ['あと {d} m', '{d} m to go'], 'hud.distShort': ['あと<b>{d}</b>m', '<b>{d}</b> m'], 'hud.arrived': ['到着', 'Arrived'],

@@ -114,7 +114,13 @@
   <button id="rewind-offer" class="rewind-offer hidden"><span id="rewind-text"></span></button>
   <div class="touchpad">
     <div class="tp-left"><button data-t="left">◀</button><button data-t="right">▶</button></div>
-    <div class="tp-right"><button data-t="rev" class="small-b">R</button><button data-t="door" class="small-b" data-i18n="k.door2"></button><button data-t="brake" data-i18n="k.brake"></button><button data-t="throttle" data-i18n="k.throttle"></button></div>
+    <div class="tp-center"><div id="door-switch" class="door-lever">
+      <button data-t="doorClose" id="door-close" class="dl-zone dl-close"><span class="dl-label" data-i18n="door.c"></span><span class="dl-arrow">▲</span></button>
+      <div class="dl-slot"><div class="dl-knob"></div></div>
+      <button data-t="doorOpen" id="door-open" class="dl-zone dl-open"><span class="dl-arrow">▼</span><span class="dl-label" data-i18n="door.o"></span></button>
+      <div class="dl-cap" data-i18n="door.front"></div>
+    </div></div>
+    <div class="tp-right"><button data-t="rev" class="small-b">R</button><button data-t="brake" data-i18n="k.brake"></button><button data-t="throttle" data-i18n="k.throttle"></button></div>
   </div>
 </section>
 

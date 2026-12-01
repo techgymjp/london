@@ -102,7 +102,7 @@ canvas.addEventListener('dblclick', () => { if (game) { game.bus.look.yaw = 0; g
 // touch buttons
 document.querySelectorAll('[data-t]').forEach(btn => {
   const k = btn.dataset.t;
-  const on = (e) => { e.preventDefault(); if (k === 'door') inp.door = true; else if (k === 'rev') inp.reverseToggle = true; else touch[k] = true; btn.classList.add('on'); };
+  const on = (e) => { e.preventDefault(); if (k === 'door') inp.door = true; else if (k === 'doorOpen') inp.doorOpen = true; else if (k === 'doorClose') inp.doorClose = true; else if (k === 'rev') inp.reverseToggle = true; else touch[k] = true; btn.classList.add('on'); };
   const off = (e) => { e.preventDefault(); if (k in touch) touch[k] = false; btn.classList.remove('on'); };
   btn.addEventListener('pointerdown', on); btn.addEventListener('pointerup', off); btn.addEventListener('pointerleave', off); btn.addEventListener('pointercancel', off);
 });
@@ -376,7 +376,7 @@ function frame(now) {
     readInput();
     game.update(dt, inp);
     updateRewindOffer();
-    inp.door = false; inp.reverseToggle = false;
+    inp.door = false; inp.doorOpen = false; inp.doorClose = false; inp.reverseToggle = false;
     hud.update(game);
   } else if (state === 'brief') {
     // slow look-around while reading the briefing

@@ -232,3 +232,67 @@ body.touch .touchpad button { padding: 0; font-size: min(12px, 3.1vw); letter-sp
   .hud-tc { left: 12px; right: 12px; transform: none; display: flex; justify-content: center; pointer-events: none; }
   .nav { white-space: nowrap; }
 }
+
+/* ---------- door button (bottom centre) with state colours ---------- */
+.tp-center { display: flex; align-items: flex-end; justify-content: center; flex: 1; pointer-events: none; }
+body.touch .touchpad .door-btn { pointer-events: auto; width: min(104px, 26vw); height: min(64px, 17vw); border-radius: 16px; font-size: min(14px, 3.6vw); font-weight: 800; line-height: 1.15; white-space: normal; background: rgba(30,36,44,0.75); border: 2px solid rgba(255,255,255,0.45); }
+.door-btn.ds-open, .door.ds-open { background: #e8b02a !important; color: #1a1a1a; border-color: #fff3c4 !important; animation: doorPulse 0.9s ease-in-out infinite; }
+.door-btn.ds-boarding, .door.ds-boarding { background: #c96b16 !important; color: #fff; border-color: #ffd2a8 !important; }
+.door-btn.ds-close, .door.ds-close { background: #d0242e !important; color: #fff; border-color: #ffb3b8 !important; animation: doorPulse 0.7s ease-in-out infinite; }
+@keyframes doorPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.0); } 50% { transform: scale(1.07); box-shadow: 0 0 18px 4px rgba(255,255,255,0.45); } }
+.door.ds-open, .door.ds-close { font-weight: 800; }
+@media (orientation: portrait) and (max-width: 700px) {
+  body.touch .touchpad button:not(.door-btn):not(.small-b) { width: min(66px, 16.5vw); height: min(66px, 16.5vw); }
+  body.touch .tp-right { grid-template-columns: repeat(2, min(66px, 16.5vw)); }
+  body.touch .touchpad .small-b { width: min(66px, 16.5vw); grid-column: 2; }
+  body.touch .tp-left { gap: 6px; }
+}
+/* door button exactly at the bottom centre of the screen */
+body.touch .touchpad { position: absolute; }
+body.touch .tp-center { position: absolute; left: 0; right: 0; bottom: max(8px, env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; }
+@media (orientation: portrait) and (max-width: 700px) {
+  body.touch .touchpad .door-btn { width: min(96px, 22.5vw); }
+}
+@keyframes doorPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.0); } 50% { transform: scale(1.04); box-shadow: 0 0 16px 4px rgba(255,255,255,0.5); } }
+
+/* ---------- OPEN / CLOSE door switch at the bottom centre ---------- */
+body.touch .door { display: none; }   /* the text indicator is replaced by the switch on touch devices */
+.door-switch { display: flex; flex-direction: column; gap: 4px; pointer-events: auto; padding: 4px; border-radius: 14px; background: rgba(12,16,20,0.55); border: 2px solid rgba(255,255,255,0.25); }
+body.touch .touchpad .door-switch .ds-btn { width: min(84px, 21vw); height: min(40px, 10.5vw); border-radius: 9px; font-size: min(17px, 4.4vw); font-weight: 900; letter-spacing: 0.02em; background: #2b3138; color: #aeb6bd; border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; }
+body.touch .touchpad .door-switch .ds-btn.lit-closed { background: #2f5f9a; color: #fff; }
+body.touch .touchpad .door-switch .ds-btn.lit-open { background: #c96b16; color: #fff; }
+body.touch .touchpad .door-switch .ds-btn.ready { background: #e8b02a; color: #1a1a1a; animation: doorPulse 0.9s ease-in-out infinite; }
+body.touch .touchpad .door-switch .ds-btn.alert { background: #d0242e; color: #fff; animation: doorPulse 0.7s ease-in-out infinite; }
+body.touch .touchpad .door-switch .ds-btn.wait { opacity: 0.45; }
+body.touch .touchpad .door-switch .ds-btn.on { filter: brightness(1.3); }
+
+/* ---------- door lever switch (like a real bus: CLOSE up, OPEN down) ---------- */
+.door-lever { position: relative; pointer-events: auto; width: min(74px, 19vw); height: min(124px, 33vw); padding: 0; border-radius: 10px; background: linear-gradient(#20242d, #13161c); border: 2px solid #3a404c; box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08); display: flex; flex-direction: column; align-items: stretch; overflow: hidden; }
+body.touch .touchpad .door-lever .dl-zone { position: relative; z-index: 2; flex: 1; width: auto; height: auto; border-radius: 0; background: transparent; border: none; color: #e9edf2; display: flex; align-items: center; justify-content: center; gap: 3px; font-size: min(20px, 5vw); font-weight: 900; padding: 0; box-shadow: none; }
+.door-lever .dl-close { flex-direction: row; align-items: flex-start; padding-top: 6px !important; }
+.door-lever .dl-open { align-items: flex-end; padding-bottom: 16px !important; }
+.door-lever .dl-arrow { font-size: 10px; opacity: 0.8; }
+.door-lever .dl-slot { position: absolute; left: 50%; top: 32%; bottom: 30%; width: 14px; transform: translateX(-50%); border-radius: 7px; background: #07080a; box-shadow: inset 0 2px 4px rgba(0,0,0,0.9); z-index: 1; }
+.door-lever .dl-knob { position: absolute; left: 50%; width: min(34px, 9vw); height: min(34px, 9vw); transform: translate(-50%, -50%); top: 0%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3e2a8, #c19a45 55%, #7a5a22); box-shadow: 0 3px 6px rgba(0,0,0,0.6); transition: top 0.25s ease-out; }
+.door-lever.st-boarding .dl-knob, .door-lever.st-close .dl-knob { top: 100%; }
+.door-lever .dl-cap { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 9px; color: #c9ced6; letter-spacing: 0.1em; pointer-events: none; z-index: 3; }
+body.touch .touchpad .door-lever .dl-zone.on { background: rgba(255,255,255,0.08); }
+/* states */
+.door-lever.st-open { border-color: #e8b02a; animation: leverGlowY 0.9s ease-in-out infinite; }
+.door-lever.st-open .dl-open { color: #ffd24a; }
+.door-lever.st-open .dl-open .dl-arrow { opacity: 1; animation: nudge 0.9s ease-in-out infinite; }
+.door-lever.st-close { border-color: #ff3b46; animation: leverGlowR 0.7s ease-in-out infinite; }
+.door-lever.st-close .dl-close { color: #ff5c66; }
+.door-lever.st-close .dl-close .dl-arrow { opacity: 1; animation: nudgeUp 0.7s ease-in-out infinite; }
+.door-lever.st-boarding .dl-close { opacity: 0.4; }
+@keyframes leverGlowY { 50% { box-shadow: 0 0 18px 5px rgba(232,176,42,0.75); } }
+@keyframes leverGlowR { 50% { box-shadow: 0 0 18px 5px rgba(255,59,70,0.8); } }
+@keyframes nudge { 50% { transform: translateY(3px); } }
+@keyframes nudgeUp { 50% { transform: translateY(-3px); } }
+/* lever: labels at the top/bottom edges, knob travels only between them */
+.door-lever { height: min(140px, 37vw); }
+.door-lever .dl-close { align-items: flex-start !important; padding-top: 5px !important; }
+.door-lever .dl-open { align-items: flex-end !important; padding-bottom: 15px !important; }
+body.touch .touchpad .door-lever .dl-zone { font-size: min(18px, 4.6vw); }
+.door-lever .dl-slot { top: 34%; bottom: 36%; width: 12px; }
+.door-lever .dl-knob { width: min(28px, 7.4vw); height: min(28px, 7.4vw); }
