@@ -10,7 +10,7 @@ import { Music } from './music.js';
 import { t, tr, lang, setLang, applyStatic, onLang } from './i18n.js';
 import { Ads, isNativeApp } from './ads.js';
 const CapApp = window.Capacitor?.Plugins?.App, CapShare = window.Capacitor?.Plugins?.Share;
-const PUBLIC_URL = 'https://techgymjp.github.io/london/';
+const SHARE_URL = 'https://techgym.jp/column/claude-code-game-london/'; // the URL shared from the results screen (web and app)
 
 // ---------- save data ----------
 const SAVE_KEY = 'londonTopDeck.v1';
@@ -278,10 +278,9 @@ function showResults(stage, res) {
 
 // ---------- share ----------
 let shotBlob = null, wantShot = false;
-function shareUrl() { return location.origin + location.pathname; }
 function setupShare(stage, res) {
   const text = t('share.text', { no: stage.no, name: tr(stage, 'name'), stars: '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars), score: res.score }) + (res.rewinds ? t('share.rewinds', { n: res.rewinds }) : '');
-  const url = isNativeApp ? PUBLIC_URL : shareUrl();
+  const url = SHARE_URL;
   $('share-native').onclick = async () => {
     if (isNativeApp && CapShare) { try { await CapShare.share({ title: 'London Top Deck', text, url, dialogTitle: t('share.share') }); } catch (e) { } return; }
     const data = { title: 'London Top Deck', text, url };
