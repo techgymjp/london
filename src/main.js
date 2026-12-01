@@ -8,6 +8,9 @@ import * as V from './vehicles.js';
 import { BUS_SPECS } from './bus.js';
 import { Music } from './music.js';
 import { t, tr, lang, setLang, applyStatic, onLang } from './i18n.js';
+import { Ads, isNativeApp } from './ads.js';
+const CapApp = window.Capacitor?.Plugins?.App, CapShare = window.Capacitor?.Plugins?.Share;
+const PUBLIC_URL = 'https://techgymjp.github.io/london/';
 
 // ---------- save data ----------
 const SAVE_KEY = 'londonTopDeck.v1';
@@ -16,8 +19,10 @@ save.stars ??= {}; save.best ??= {}; save.bus ??= 'modern-red';
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { } };
 const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
 const cleared = (no) => (save.stars[STAGES[no - 1]?.id] || 0) > 0;
-const stageUnlocked = (i) => i === 0 || cleared(i) || new URLSearchParams(location.search).has('unlock');
-const busUnlocked = (b) => !b.unlock || (b.unlock.stars && totalStars() >= b.unlock.stars) || (b.unlock.stage && cleared(b.unlock.stage)) || new URLSearchParams(location.search).has('unlock');
+const DEBUG = { unlock: false, rain: null };
+Object.assign(DEBUG, { unlock: new URLSearchParams(location.search).has('unlock'), rain: new URLSearchParams(location.search).get('rain') }); // @web-only
+const stageUnlocked = (i) => i === 0 || cleared(i) || DEBUG.unlock;
+const busUnlocked = (b) => !b.unlock || (b.unlock.stars && totalStars() >= b.unlock.stars) || (b.unlock.stage && cleared(b.unlock.stage)) || DEBUG.unlock;
 
 // ---------- renderer / scene ----------
 const canvas = document.getElementById('c');
@@ -48,6 +53,7 @@ addEventListener('resize', resize); resize();
 
 const audio = new Audio();
 const music = new Music();
+Ads.setSoundHooks({ suspend: () => audio.ctx?.suspend(), resume: () => { if (!document.hidden) audio.ctx?.resume(); } });
 // render all music before the game can start
 {
   const btn = document.getElementById('btn-start'); const label = btn.textContent;
@@ -121,7 +127,10 @@ function readInput() {
 
 // ---------- screens ----------
 const $ = (id) => document.getElementById(id);
-function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id); }
+const BANNER_SCREENS = ['title-screen', 'help-screen', 'result-screen'];
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id); Ads.setBanner(BANNER_SCREENS.includes(id)); }
+// full-screen ad at every "start playing / back to the top / resume / play again", then continue
+async function withAd(fn) { await Ads.showInterstitial(); fn(); }
 function renderStages() {
   const list = $('stage-list'); list.innerHTML = '';
   STAGES.forEach((s, i) => {
@@ -129,7 +138,7 @@ function renderStages() {
     const el = document.createElement('button'); el.className = 'stage-card' + (unlocked ? '' : ' locked');
     el.innerHTML = `<div class="sc-no">STAGE ${s.no}</div><div class="sc-route">${s.routeNo}</div><div class="sc-name">${tr(s, 'name')}</div><div class="sc-sub">${tr(s, 'subtitle')}</div>
       <div class="sc-stars">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></div>${save.best[s.id] ? `<div class="sc-best">BEST ${save.best[s.id]}</div>` : ''}${unlocked ? '' : `<div class="sc-lock">${t('stages.locked')}</div>`}`;
-    if (unlocked) el.onclick = () => startStage(s);
+    if (unlocked) el.onclick = () => withAd(() => startStage(s));
     list.appendChild(el);
   });
   $('total-stars').textContent = totalStars();
@@ -225,7 +234,7 @@ async function startStage(stage) {
   if (game) { game.dispose(); game = null; }
   const busDef = BUSES.find(b => b.id === save.bus && busUnlocked(b)) || BUSES[0];
   const g = new Game({ stage, busDef, scene, audio, hud, weatherCtl: setWeather });
-  const forced = new URLSearchParams(location.search).get('rain');
+  const forced = DEBUG.rain;
   await g.init(stage.events.rain >= 1 ? true : forced === '1' ? true : undefined);
   game = g;
   setWeather(game.rain);
@@ -242,6 +251,7 @@ async function startStage(stage) {
 function beginDriving() { music.play('drive', { volume: 0.55 }); if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; } show('hud-screen'); state = 'play'; paused = false; hud.toast(t(document.body.classList.contains('touch') ? 'msg.startTouch' : 'msg.start'), 'info'); }
 function togglePause() {
   if (state !== 'play') return; paused = !paused;
+  Ads.setBanner(paused);
   $('pause-screen').classList.toggle('hidden', !paused);
 }
 function showResults(stage, res) {
@@ -257,12 +267,12 @@ function showResults(stage, res) {
   $('res-stars').innerHTML = '★'.repeat(res.stars) + `<span>${'★'.repeat(3 - res.stars)}</span>`;
   $('res-score').textContent = res.score;
   $('res-missions').innerHTML = res.missions.map(m => `<li class="${m.ok ? 'ok' : ''}">${m.ok ? '★' : '☆'} ${m.text}</li>`).join('');
-  $('res-detail').innerHTML = t('res.detail', { m: Math.floor(res.time / 60), s: Math.round(res.time % 60), b: res.bonus, red: res.violations.red, crash: res.violations.crash, ped: res.violations.ped });
+  $('res-detail').innerHTML = t('res.detail', { m: Math.floor(res.time / 60), s: Math.round(res.time % 60), b: res.bonus, red: res.violations.red, crash: res.violations.crash, ped: res.violations.ped }) + (res.rewinds ? '<br>' + t('res.rewinds', { n: res.rewinds }) : '');
   $('res-unlock').innerHTML = newBuses.map(b => `<div class="unlock">${t('res.newBus', { name: tr(b, 'name') })}</div>`).join('') + (STAGES[stage.no] && prevStars === 0 && res.stars > 0 ? `<div class="unlock">${t('res.newStage', { no: stage.no + 1, name: tr(STAGES[stage.no], 'name') })}</div>` : '');
   setupShare(stage, res);
   $('res-next').classList.toggle('hidden', !STAGES[stage.no] || !stageUnlocked(stage.no));
-  $('res-next').onclick = () => startStage(STAGES[stage.no]);
-  $('res-retry').onclick = () => startStage(stage);
+  $('res-next').onclick = () => withAd(() => startStage(STAGES[stage.no]));
+  $('res-retry').onclick = () => withAd(() => startStage(stage));
   show('result-screen');
 }
 
@@ -270,9 +280,10 @@ function showResults(stage, res) {
 let shotBlob = null, wantShot = false;
 function shareUrl() { return location.origin + location.pathname; }
 function setupShare(stage, res) {
-  const text = t('share.text', { no: stage.no, name: tr(stage, 'name'), stars: '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars), score: res.score });
-  const url = shareUrl();
+  const text = t('share.text', { no: stage.no, name: tr(stage, 'name'), stars: '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars), score: res.score }) + (res.rewinds ? t('share.rewinds', { n: res.rewinds }) : '');
+  const url = isNativeApp ? PUBLIC_URL : shareUrl();
   $('share-native').onclick = async () => {
+    if (isNativeApp && CapShare) { try { await CapShare.share({ title: 'London Top Deck', text, url, dialogTitle: t('share.share') }); } catch (e) { } return; }
     const data = { title: 'London Top Deck', text, url };
     try {
       if (shotBlob) { const f = new File([shotBlob], 'london-top-deck.jpg', { type: 'image/jpeg' }); if (navigator.canShare?.({ files: [f] })) data.files = [f]; }
@@ -285,6 +296,53 @@ function setupShare(stage, res) {
     const sp = $('share-copy').querySelector('span'); sp.textContent = t('share.copied'); setTimeout(() => sp.textContent = t('share.copy'), 1800);
   };
 }
+// ---------- app: back button, background pause ----------
+const vis = (id) => !$(id).classList.contains('hidden');
+CapApp?.addListener('backButton', () => {
+  if (Ads.showing) return;
+  if (state === 'play') { if (!paused) togglePause(); else $('btn-resume').click(); return; }
+  if (vis('title-screen') || state === 'result') { CapApp.exitApp(); return; }
+  if (vis('help-screen')) { $('btn-help-back').click(); return; }
+  if (state === 'garage') { $('btn-garage-back').click(); return; }
+  if (state === 'gallery') { $('btn-gallery-back').click(); return; }
+  if (vis('brief-screen')) { state = 'menu'; renderStages(); show('stage-screen'); return; }
+  if (vis('stage-screen')) { state = 'menu'; show('title-screen'); return; }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (state === 'play' && !paused) togglePause(); audio.ctx?.suspend(); }
+  else if (!Ads.showing) audio.ctx?.resume();
+});
+// title footer: build number, privacy policy, ad settings (only where consent is required, e.g. EEA/UK)
+function updateTitleFoot() {
+  $('app-version').textContent = window.APP_VERSION || 'dev';
+  $('privacy-link').href = lang === 'en' ? 'https://techgym.jp/privacy-policy-en/' : 'https://techgym.jp/privacy-policy/';
+  $('btn-ad-privacy').classList.toggle('hidden', !Ads.privacyOptionsRequired);
+}
+$('btn-ad-privacy').onclick = () => Ads.showPrivacyOptions();
+Ads.onReady = updateTitleFoot; updateTitleFoot(); onLang(updateTitleFoot);
+
+// ---------- rewarded ad: rewind to just before an accident ----------
+let offer = { inc: null, shownAt: 0 };
+function updateRewindOffer() {
+  const el = $('rewind-offer');
+  if (!game || state !== 'play' || paused || !Ads.rewardAvailable) { el.classList.add('hidden'); return; }
+  const inc = game.incident;
+  if (inc && inc !== offer.inc && performance.now() - inc.at > 2500 && game.canRewind()) {
+    offer = { inc, shownAt: performance.now() };
+    $('rewind-text').textContent = t('rw.offer', { n: 3 - game.rewinds });
+    el.classList.remove('hidden');
+  }
+  if (!el.classList.contains('hidden') && performance.now() - offer.shownAt > 6500) el.classList.add('hidden');
+}
+$('rewind-offer').onclick = async () => {
+  $('rewind-offer').classList.add('hidden');
+  if (!game || game.incident !== offer.inc) return;
+  paused = true;
+  const r = await Ads.showRewarded();
+  paused = false;
+  if (r === 'rewarded' && game.rewind()) hud.toast(t('rw.done'), 'good');
+};
+
 // ---------- language ----------
 $('btn-lang').onclick = () => setLang(lang === 'ja' ? 'en' : 'ja');
 onLang(() => { if (!document.getElementById('btn-start').disabled) $('btn-start').textContent = t('title.start'); if (!$('stage-screen').classList.contains('hidden')) renderStages(); if (state === 'garage') openGarage(); if (state === 'gallery') openGallery(); game?.updateDisplay?.(); });
@@ -296,11 +354,11 @@ $('btn-gallery').onclick = () => openGallery();
 $('btn-gallery-back').onclick = () => { state = 'menu'; renderStages(); show('stage-screen'); };
 $('btn-garage-back').onclick = () => { state = 'menu'; renderStages(); show('stage-screen'); };
 $('btn-help').onclick = () => show('help-screen');
-$('btn-help-back').onclick = () => show('title-screen');
+$('btn-help-back').onclick = () => withAd(() => show('title-screen'));
 $('btn-go').onclick = beginDriving;
-$('btn-resume').onclick = togglePause;
-$('btn-quit').onclick = () => { music.play('menu'); paused = false; $('pause-screen').classList.add('hidden'); state = 'menu'; renderStages(); show('stage-screen'); };
-$('btn-res-menu').onclick = () => { music.play('menu'); renderStages(); show('stage-screen'); state = 'menu'; };
+$('btn-resume').onclick = () => withAd(() => { if (paused) togglePause(); });
+$('btn-quit').onclick = () => withAd(() => { music.play('menu'); paused = false; $('pause-screen').classList.add('hidden'); state = 'menu'; renderStages(); show('stage-screen'); });
+$('btn-res-menu').onclick = () => withAd(() => { music.play('menu'); renderStages(); show('stage-screen'); state = 'menu'; });
 $('btn-pause').onclick = togglePause;
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 
@@ -316,6 +374,7 @@ function frame(now) {
   if (state === 'play' && !paused) {
     readInput();
     game.update(dt, inp);
+    updateRewindOffer();
     inp.door = false; inp.reverseToggle = false;
     hud.update(game);
   } else if (state === 'brief') {
@@ -341,12 +400,12 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 show('title-screen');
-// test hooks
-window.__game = () => game; window.__startStage = (i) => startStage(STAGES[i]); window.__begin = beginDriving; window.__inp = inp; window.__keys = keys; window.__cam = camera; window.__scene = scene; window.__THREE = THREE; window.__renderer = renderer;
-// fixed-step simulation for automated tests: __sim(seconds, controlFn(game) -> input)
-window.__sim = (sec, ctl, dt = 1 / 30) => {
-  const g = game; let t = 0;
-  while (t < sec && !g.finished) { const i = Object.assign({ throttle: false, brake: false, left: false, right: false, door: false, reverseToggle: false }, ctl ? ctl(g) : {}); g.update(dt, i); t += dt; }
-  hud.update(g); g.bus.sync(dt, camera);
-  return { t: g.time, leg: g.leg, next: g.nextStop, score: Math.round(g.score), sat: Math.round(g.sat), pax: g.pax.length, v: +g.bus.v.toFixed(2), finished: g.finished };
-};
+// test hooks // @web-only
+window.__game = () => game; window.__startStage = (i) => startStage(STAGES[i]); window.__begin = beginDriving; window.__inp = inp; window.__keys = keys; window.__cam = camera; window.__scene = scene; window.__THREE = THREE; window.__renderer = renderer; // @web-only
+// fixed-step simulation for automated tests: __sim(seconds, controlFn(game) -> input) // @web-only
+window.__sim = (sec, ctl, dt = 1 / 30) => { // @web-only
+  const g = game; let t = 0; // @web-only
+  while (t < sec && !g.finished) { const i = Object.assign({ throttle: false, brake: false, left: false, right: false, door: false, reverseToggle: false }, ctl ? ctl(g) : {}); g.update(dt, i); t += dt; } // @web-only
+  hud.update(g); g.bus.sync(dt, camera); // @web-only
+  return { t: g.time, leg: g.leg, next: g.nextStop, score: Math.round(g.score), sat: Math.round(g.sat), pax: g.pax.length, v: +g.bus.v.toFixed(2), finished: g.finished }; // @web-only
+}; // @web-only

@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script></head><body>
+<script type="module">
+// Renders the bus model with a transparent background for the app icon (tools only)
+import * as THREE from 'three';
+import { createBusModel } from '../src/vehicles.js';
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1024);
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(W, W); r.setClearColor(0, 0); r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const s = new THREE.Scene();
+s.add(new THREE.HemisphereLight(0xffffff, 0x666655, 1.9)); const d = new THREE.DirectionalLight(0xffffff, 1.8); d.position.set(4, 6, -5); s.add(d);
+const bus = createBusModel('modern', 'red', { route: '11', destination: 'TOP DECK' }); s.add(bus);
+const cam = new THREE.PerspectiveCamera(+(q.get('fov') || 28), 1, 0.1, 100);
+cam.position.set(+(q.get('x') || -9.5), +(q.get('y') || 3.2), +(q.get('z') || -12.5)); cam.lookAt(0, +(q.get('ty') || 2.15), 0);
+r.render(s, cam); window.__ready = true;
+</script></body></html>

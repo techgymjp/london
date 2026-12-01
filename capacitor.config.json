@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.london",
+  "appName": "トップデッキ",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1b2530"
+  }
+}

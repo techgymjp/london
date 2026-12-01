@@ -60,6 +60,7 @@ export class Game {
     this.time = 0; this.score = 0; this.sat = 80; this.nextStop = 0; this.door = 'closed';
     this.precisions = []; this.violations = { red: 0, crash: 0, ped: 0 }; this.log = [];
     this.walkers = []; this.leavers = [];
+    this.snaps = []; this.snapT = 0; this.incident = null; this.rewinds = 0; this.segmentStart = 0;
     this.cool = {}; this.boardTimer = 0; this.departTimer = 0; this.bell = false; this.offRoute = 0;
     this.prevDistIn = null; this.ringAngle = null; this.finished = false; this.speedWarn = 0;
     this.events = this.planEvents();
@@ -84,6 +85,7 @@ export class Game {
     this.cool[key] = this.time + cool;
     this.score -= pts; this.sat = Math.max(0, this.sat - sat);
     this.toast(`${msg}  ${pts ? '-' + pts : ''}`, 'bad'); this.log.push(msg);
+    if (['ped', 'cyc', 'car', 'red', 'skip', 'static'].includes(key)) this.incident = { time: this.time, key, at: performance.now() };
     return true;
   }
 
@@ -164,6 +166,9 @@ export class Game {
     this.passengers(dt);
     this.comfort(dt);
     this.runEvents(dt);
+    // snapshots for the rewarded "rewind" (only while driving between stops)
+    this.snapT += dt;
+    if (this.snapT > 1 && this.door === 'closed' && this.offRoute === 0) { this.snapT = 0; this.takeSnapshot(); }
     // speed
     const mph = Math.abs(b.v) * MPH;
     if (mph > LIMIT_MPH + 3) { this.speedWarn += dt; if (this.speedWarn > 2) { this.score -= dt * 3; if (!this.cool.speed || this.cool.speed < this.time) { this.toast(t('msg.speed'), 'warn'); this.cool.speed = this.time + 8; } } }
@@ -420,9 +425,48 @@ export class Game {
     const msg = s.terminus ? t('msg.terminus') : t('msg.boarded', { on: this.stopStats.on, off: this.stopStats.off });
     this.toast(msg, 'good');
   }
+  takeSnapshot() {
+    const b = this.bus;
+    this.snaps.push({ t: this.time, bus: b.saveState(), reverse: b.reverse, score: this.score, sat: this.sat, violations: { ...this.violations }, nextStop: this.nextStop, bell: this.bell, leg: this.leg,
+      stops: this.stops.map(s => ({ served: s.served, waitingCount: s.waitingCount })), dests: new Map(this.pax.map(p => [p, p.dest])), precisions: this.precisions.slice(), logLen: this.log.length });
+    if (this.snaps.length > 20) this.snaps.shift();
+  }
+  // Rewarded ad: go back to a moment a few seconds before the incident and cancel what happened since
+  canRewind() {
+    if (!this.incident || this.rewinds >= 3 || this.finished) return false;
+    return !!this.findSnap();
+  }
+  findSnap() {
+    const inc = this.incident; if (!inc) return null;
+    const want = inc.key === 'skip' ? this.nextStop - 1 : this.nextStop;
+    for (let i = this.snaps.length - 1; i >= 0; i--) {
+      const sn = this.snaps[i];
+      if (sn.t <= inc.time - 4 && sn.t >= this.segmentStart && sn.nextStop === want) return sn;
+    }
+    return null;
+  }
+  rewind() {
+    const sn = this.findSnap(); if (!sn) return false;
+    const b = this.bus;
+    b.restore(sn.bus); b.v = 0; b.steer = 0; b.reverse = sn.reverse; b.aLong = 0; b.aLat = 0;
+    this.time = sn.t; this.score = sn.score; this.sat = sn.sat; this.violations = { ...sn.violations };
+    this.nextStop = sn.nextStop; this.bell = sn.bell; this.leg = sn.leg; this.prevDistIn = null; this.offRoute = 0; this.ringAngle = null;
+    this.stops.forEach((s, i) => { s.served = sn.stops[i].served; s.waitingCount = sn.stops[i].waitingCount; });
+    for (const p of this.pax) if (sn.dests.has(p)) p.dest = sn.dests.get(p);
+    this.precisions = sn.precisions.slice(); this.log.length = sn.logLen;
+    this.snaps = this.snaps.filter(x => x.t <= sn.t);
+    this.cool = {}; this.incident = null; this.rewinds++;
+    // clear traffic and pedestrians around the bus so the same accident doesn't happen instantly
+    const c = b.centre();
+    for (const car of [...this.traffic.cars]) if (Math.hypot(car.x - c.x, car.z - c.z) < 70) this.traffic.removeCar(car);
+    for (const p of [...this.traffic.crossers]) if (Math.hypot(p.x - c.x, p.z - c.z) < 70) { this.traffic.people.remove(p.person); this.traffic.crossers.splice(this.traffic.crossers.indexOf(p), 1); }
+    this.safePose = b.saveState();
+    this.updateDisplay();
+    return true;
+  }
   closeDoors(s) {
     if (this.door === 'boarding') { this.toast(t('msg.stillBoarding'), 'warn'); return; }
-    this.door = 'closed'; this.audio.doors(); s.served = true;
+    this.door = 'closed'; this.audio.doors(); s.served = true; this.segmentStart = this.time; this.snaps = [];
     this.advanceStop();
   }
   advanceStop() {
@@ -524,7 +568,7 @@ export class Game {
     ];
     const bonus = sat * 3;
     this.score += bonus;
-    this.result = { score: Math.round(this.score), stars: missions.filter(m => m.ok).length, missions, avgP: Math.round(avgP), sat, bonus, time: this.time, violations: this.violations };
+    this.result = { score: Math.round(this.score), stars: missions.filter(m => m.ok).length, missions, avgP: Math.round(avgP), sat, bonus, time: this.time, violations: this.violations, rewinds: this.rewinds };
     this.onFinish?.(this.result);
   }
 }

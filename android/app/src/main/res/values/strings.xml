@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">トップデッキ</string>
+    <string name="title_activity_main">トップデッキ</string>
+    <string name="package_name">jp.techgym.london</string>
+    <string name="custom_url_scheme">jp.techgym.london</string>
+    <!-- AdMob のアプリ ID。届くまでは Google 公式のテスト用アプリ ID（本番公開前に差し替える） -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

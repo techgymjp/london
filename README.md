@@ -34,9 +34,28 @@
 
 スマホではタッチボタン、PCではゲームパッドにも対応。`?unlock` を付けると全ステージ・全車両を解放（テスト用）。
 
+## Android アプリ
+
+Capacitor で Android アプリにしています（ゲームのファイルはアプリに同梱、オフラインで遊べます。AdMob 広告入り）。
+ビルドは GitHub Actions（`.github/workflows/android.yml`）が行い、`main` へ push するたびに動作確認用 APK（デバッグ署名・テスト広告）を更新します。
+
+- リリース画面: https://github.com/techgymjp/london/releases/tag/android-latest
+- APK 直接: https://github.com/techgymjp/london/releases/latest/download/london-top-deck.apk
+
+<img src="docs/apk-qr.png" width="200" alt="リリース画面の QR コード">
+
+- パッケージ名: `jp.techgym.london`
+- 広告: バナー（トップ・遊び方・ポーズ・結果画面）、全画面広告（プレイ開始・トップに戻る・再開・もう一度/次の路線のたび）、リワード広告（事故・信号無視・停留所の通過のあと、事故の少し前からやり直す。1 ステージ 3 回まで）
+- Google Play 用の署名付き AAB は、GitHub Secrets（`ANDROID_KEYSTORE_BASE64` など 4 つ）を登録すると Actions の Artifact に出ます
+- 手元で確認するとき: `npm ci` → `npm run android:sync` → `npm run android:open`（Android Studio）
+
 ## 構成
 - `src/main.js` 画面遷移・入力・描画ループ / `src/game.js` 運行ロジック・採点
 - `src/network.js` 道路網（走行可能領域・AI車線） / `src/city.js` 街の生成 / `src/stages.js` 路線データと車両
 - `src/bus.js` バス物理と車内 / `src/traffic.js` AI交通・歩行者・イベント
 - `src/landmarks.js`, `src/landmarks2.js` 名所モデル / `src/vehicles.js` 車両モデル
 - `tools/` プレビュー・自動テスト用スクリプト（Playwright）
+
+## ライセンス
+
+著作権はテックジム株式会社に帰属します（All rights reserved）。許可なく複製・改変・再配布すること、Web サイトやアプリ（Google Play、App Store など）として公開・販売すること、名前・アイコン・画像を使うことを禁止します。テックジムの受講生が学習目的で複製・改変することは許可しますが、アプリストアでの公開・広告の掲載・販売などの商用利用は禁止し、著作権表示を残してください。詳しくは [LICENSE](LICENSE) を参照してください。three.js は MIT ライセンスです（`lib/THREE_LICENSE`）。
