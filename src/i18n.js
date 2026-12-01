@@ -87,7 +87,7 @@ const D = {
   'msg.boarded.touch': ['乗車{on}人・降車{off}人 — スイッチの「閉」でドアを閉めて発車', '{on} on, {off} off — tap CLOSE on the door switch and go'],
   'hud.doorDone.touch': ['ドア 開・「閉」で閉める', 'Doors open · tap CLOSE'],
   'msg.start': ['Spaceでドア開閉 ・ 矢印キーで運転', 'Space opens/closes doors · arrow keys to drive'],
-  'msg.taxi': ['タクシーの割り込み！ブレーキ！', 'A taxi cut in! Brake!'], 'msg.rev': ['リバース（R）', 'Reverse (R)'], 'msg.drive': ['ドライブ（D）', 'Drive (D)'], 'msg.stopFirst': ['停止してから切り替えてください', 'Stop before changing gear'],
+  'msg.taxi': ['タクシーの割り込み！ブレーキ！', 'A taxi cut in! Brake!'], 'msg.rev': ['リバース（R）：アクセルで後退、もう一度Rで前進', 'Reverse (R): accelerate to back up, R again to drive'], 'msg.drive': ['ドライブ（D）', 'Drive (D)'], 'msg.stopFirst': ['停止してから切り替えてください', 'Stop before changing gear'],
   'msg.revAuto': ['バック（R）に入りました。↓でバック、止まってから↑で前進', 'Reverse engaged. ↓ to back up, stop then ↑ to drive'],
   'msg.speed': ['速度超過！ロンドン中心部は20mph制限', 'Speeding! Central London is 20 mph'],
   'msg.stuckRev': ['↓でバックして離れましょう', 'Press ↓ to back away'], 'msg.stuck': ['動けない時は ↓ を長押しでバック（またはRキー）', 'Stuck? Hold ↓ to reverse (or press R)'],

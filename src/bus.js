@@ -79,10 +79,13 @@ export class Bus {
     // automatic gear change at standstill: hold ↓ to engage reverse, ↑ to go forward again
     this.gearEvent = null;
     const still = Math.abs(this.v) < 0.05;
-    if (still && !this.reverse && inp.brake && !inp.throttle) { this.revHold = (this.revHold || 0) + dt; if (this.revHold > 0.45) { this.reverse = true; this.revHold = 0; this.gearEvent = 'R'; } }
-    else if (still && this.reverse && inp.throttle && !inp.brake) { this.reverse = false; this.gearEvent = 'D'; }
+    // two ways to reverse:
+    //  - 'auto': hold BRAKE at a standstill -> BRAKE backs up, ACCELERATE (when stopped) returns to drive
+    //  - 'manual': the R button/key -> ACCELERATE backs up, BRAKE brakes (like a real gear lever); R again returns to drive
+    if (still && !this.reverse && inp.brake && !inp.throttle) { this.revHold = (this.revHold || 0) + dt; if (this.revHold > 0.45) { this.reverse = true; this.revMode = 'auto'; this.revHold = 0; this.gearEvent = 'R'; } }
+    else if (still && this.reverse && this.revMode === 'auto' && inp.throttle && !inp.brake) { this.reverse = false; this.gearEvent = 'D'; }
     else this.revHold = 0;
-    if (this.reverse) { inp = { ...inp, throttle: inp.brake, brake: inp.throttle, throttleAxis: inp.brakeAxis, brakeAxis: inp.throttleAxis }; }
+    if (this.reverse && this.revMode === 'auto') { inp = { ...inp, throttle: inp.brake, brake: inp.throttle, throttleAxis: inp.brakeAxis, brakeAxis: inp.throttleAxis }; }
     // longitudinal
     const prevV = this.v;
     let a;

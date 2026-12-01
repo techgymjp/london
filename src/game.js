@@ -148,7 +148,7 @@ export class Game {
     if (this.finished) return;
     this.time += dt;
     const b = this.bus;
-    if (inp.reverseToggle) { if (Math.abs(b.v) < 0.2) { b.reverse = !b.reverse; this.toast(b.reverse ? t('msg.rev') : t('msg.drive')); } else this.toast(t('msg.stopFirst')); }
+    if (inp.reverseToggle) { if (Math.abs(b.v) < 0.8) { b.reverse = !b.reverse; b.revMode = 'manual'; b.v = 0; b.revHold = 0; this.toast(b.reverse ? t('msg.rev') : t('msg.drive')); } else this.toast(t('msg.stopFirst')); }
     const before = b.saveState();
     b.grip = this.rain ? 0.72 : 1;
     b.update(dt, inp, this.door !== 'closed');
