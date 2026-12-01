@@ -184,7 +184,7 @@ async function startStage(stage) {
   show('brief-screen'); state = 'brief';
   renderer.compile(scene, camera);
 }
-function beginDriving() { show('hud-screen'); state = 'play'; paused = false; hud.toast('Spaceでドア開閉 ・ 矢印キーで運転', 'info'); }
+function beginDriving() { if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.06; } show('hud-screen'); state = 'play'; paused = false; hud.toast('Spaceでドア開閉 ・ 矢印キーで運転', 'info'); }
 function togglePause() {
   if (state !== 'play') return; paused = !paused;
   $('pause-screen').classList.toggle('hidden', !paused);
