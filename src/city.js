@@ -97,11 +97,28 @@ function makeMats(rain) {
     railing: L({ color: 0x141515 }), sign: L({ color: 0xffffff }),
   };
   for (const k of TX.FACADE_KINDS) m['f-' + k] = L({ map: TX.facadeTexture(k) });
+  m['g-shop'] = m.shop; for (const k of ['stucco', 'portland', 'office']) m['g-' + k] = L({ map: TX.groundTexture(k) });
+  m.slate = L({ map: TX.slateTexture() }); m.dormer = L({ map: TX.dormerTexture() }); m.pot = L({ color: 0xa0583a });
+  m.rail = L({ map: TX.canvasTex('railing', 64, 128, (g) => { g.clearRect(0, 0, 64, 128); g.fillStyle = '#121212'; for (let x = 4; x < 64; x += 11) { g.fillRect(x, 12, 3, 116); g.fillStyle = '#b8932e'; g.beginPath(); g.moveTo(x - 2, 14); g.lineTo(x + 1.5, 2); g.lineTo(x + 5, 14); g.fill(); g.fillStyle = '#121212'; } g.fillRect(0, 18, 64, 4); g.fillRect(0, 116, 64, 4); }), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
+  m.guard = L({ map: TX.canvasTex('guardrail', 128, 64, (g) => { g.clearRect(0, 0, 128, 64); g.fillStyle = '#b9bdc0'; g.fillRect(0, 2, 128, 5); g.fillRect(0, 56, 128, 5); g.fillRect(0, 2, 5, 62); g.fillRect(123, 2, 5, 62); for (let x = 12; x < 120; x += 9) g.fillRect(x, 6, 3, 52); }), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
+  m.busLane = L({ color: 0xb8463c });
   m.asphalt.map.repeat.set(0.25, 0.25);
   return m;
 }
 
-const SIDE_DEFAULT_FACADES = ['brick', 'stock', 'stucco', 'stone', 'portland', 'redbrick', 'glass'];
+
+const STYLES = {
+  georgian: { kinds: ['stock', 'stock', 'brick'], floors: [3, 4], ground: ['stucco', 'stucco', 'shop'], roof: 'chimneys', mansard: 0.25, uniform: true },
+  stucco: { kinds: ['stucco'], floors: [4, 4], ground: ['stucco'], roof: 'chimneys', mansard: 0.35, uniform: true },
+  whitehall: { kinds: ['portland', 'portland', 'stone'], floors: [4, 5], ground: ['portland'], roof: 'mansard', mansard: 0.85, uniform: true, balustrade: true },
+  piccadilly: { kinds: ['portland', 'regent', 'stone', 'redbrick'], floors: [4, 5], ground: ['shop', 'shop', 'portland'], roof: 'mansard', mansard: 0.7, uniform: false },
+  regent: { kinds: ['regent'], floors: [4, 4], ground: ['shop'], roof: 'mansard', mansard: 1, uniform: true, balustrade: true },
+  victorian: { kinds: ['redbrick', 'redbrick', 'brick', 'stock'], floors: [4, 5], ground: ['shop'], roof: 'mansard', mansard: 0.6, uniform: false },
+  oxford: { kinds: ['portland', 'redbrick', 'cityStone', 'regent'], floors: [4, 6], ground: ['shop'], roof: 'mansard', mansard: 0.5, uniform: false },
+  warehouse: { kinds: ['stock', 'brick'], floors: [5, 6], ground: ['shop', 'stucco'], roof: 'flat', mansard: 0, uniform: false },
+  city: { kinds: ['cityStone', 'glass', 'portland', 'stone', 'glass'], floors: [6, 12], ground: ['office'], roof: 'flat', mansard: 0.15, uniform: false },
+  highstreet: { kinds: ['stock', 'brick', 'redbrick', 'stucco', 'portland', 'stone'], floors: [3, 5], ground: ['shop'], roof: 'chimneys', mansard: 0.4, uniform: false },
+};
 
 export async function buildCity(net, stage, opts = {}) {
   const R = TX.rand(stage.no * 7919 + 13);
@@ -113,6 +130,15 @@ export async function buildCity(net, stage, opts = {}) {
   const obstacles = net.obstacles;
   const river = stage.river;
 
+  let _blt, _lr;
+  const busLaneTextMat = () => _blt || (_blt = new THREE.MeshLambertMaterial({ map: TX.textTexture(['LANE', 'BUS'], { w: 128, h: 320, bg: 'rgba(0,0,0,0)', fg: '#f2f2f2', font: 'bold 76px Arial', key: 'buslanetext' }), transparent: true, depthWrite: false }));
+  const lookRightMat = () => _lr || (_lr = new THREE.MeshLambertMaterial({ map: TX.textTexture('LOOK RIGHT  →', { w: 512, h: 96, bg: 'rgba(0,0,0,0)', fg: '#f2f2f2', font: 'bold 64px Arial', key: 'lookright' }), transparent: true, depthWrite: false }));
+  // LOOK RIGHT painted at the kerb: p = kerb point, ux/uz = direction from kerb into the road
+  function lookRight(p, ux, uz) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.5), lookRightMat());
+    m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(-ux, -uz); m.position.set(p.x + ux * 0.6, 0.014, p.z + uz * 0.6); group.add(m);
+  }
+  const bollards = [], signs = [], keepLefts = [];
   // ---- exclusions (landmarks / blocks) ----
   const ex = [];
   for (const l of stage.landmarks || []) if (l.ex) ex.push(l.ex);
@@ -226,6 +252,28 @@ export async function buildCity(net, stage, opts = {}) {
       if (nearZebra(e, t)) continue;
       lamps.push({ x: p.x, z: p.z, bridge: inRiver(p.x, p.z) });
     }
+    // red bus lanes (kerb-side lane, both directions)
+    if (e.o.busLane) for (const sd of [1, -1]) {
+      const ta = t0 + 25, tb = t1 - 30; if (tb - ta < 30) break;
+      const l0 = sd * (e.hw - 0.35), l1 = sd * (e.hw - 3.2);
+      const segs2 = []; let a0 = ta;
+      for (const zt of e.o.zebra || []) { if (zt > ta && zt < tb) { segs2.push([a0, zt - 14]); a0 = zt + 14; } }
+      segs2.push([a0, tb]);
+      for (const [a, b] of segs2) {
+        if (b - a < 5) continue;
+        const pa = W(a, l0), pb = W(b, l0), pc = W(b, l1), pd = W(a, l1);
+        if (inRiver(pa.x, pa.z, 2) || inRiver(pb.x, pb.z, 2)) continue;
+        A.add('busLane', quad([pa, pb, pc, pd].map(q => ({ ...q, u: q.x / 4, v: q.z / 4 })), 0.006));
+        const w0 = W(a, sd * (e.hw - 3.25)), w1 = W(b, sd * (e.hw - 3.25)), w2 = W(b, sd * (e.hw - 3.45)), w3 = W(a, sd * (e.hw - 3.45));
+        A.add('white', quad([w0, w1, w2, w3].map(q => ({ ...q, u: 0, v: 0 })), 0.011));
+        const tdx = sd > 0 ? e.dx : -e.dx, tdz = sd > 0 ? e.dz : -e.dz;
+        for (let t = a + 12; t < b - 8; t += 70) {
+          const tt = sd > 0 ? t : t; const pp = W(tt, sd * (e.hw - 1.8));
+          const lt = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 5.5), busLaneTextMat()); lt.rotation.x = -Math.PI / 2; lt.rotation.z = Math.atan2(-tdx, -tdz);
+          lt.position.set(pp.x, 0.013, pp.z); group.add(lt);
+        }
+      }
+    }
     // phone boxes / pillar boxes
     if (!(e.o.left === 'park' && e.o.right === 'park')) for (let t = t0 + 40; t < t1 - 30; t += 70 + R() * 80) {
       const s = R() < 0.5 ? 1 : -1; const p = W(t, s * (e.hw + e.ws - 0.9));
@@ -269,24 +317,31 @@ export async function buildCity(net, stage, opts = {}) {
       }
     }
     for (const s of [1, -1]) { const p = W(zt - 2, s * (e.hw + 0.4)); beacons.push(p); }
+    for (const s of [1, -1]) { const p = W(zt + (s > 0 ? -2.6 : 2.6), s * e.hw); lookRight(p, -s * e.dz, s * e.dx); }
   }
 
+  // vertical textured quad between two ground points (railings, guard rails)
+  function fence(key, p0, p1, y0, h, tile = 1.2) {
+    const L = Math.hypot(p1.x - p0.x, p1.z - p0.z); if (L < 0.1) return;
+    const nx = (p1.z - p0.z) / L, nz = -(p1.x - p0.x) / L, u = L / tile;
+    const pos = [p0.x, y0, p0.z, p1.x, y0, p1.z, p1.x, y0 + h, p1.z, p0.x, y0, p0.z, p1.x, y0 + h, p1.z, p0.x, y0 + h, p0.z];
+    const uv = [0, 0, u, 0, u, 1, 0, 0, u, 1, 0, 1];
+    A.add(key, geoFrom(pos, [nx, 0, nz, nx, 0, nz, nx, 0, nz, nx, 0, nz, nx, 0, nz, nx, 0, nz], uv));
+  }
   function addPark(e, s, t0, t1) {
     const W = (t, lat) => net.toWorld(e, t, lat);
     const l0 = s * (e.hw + e.ws), l1 = s * (e.hw + e.ws + 140);
     const ps = [W(t0, l0), W(t1, l0), W(t1, l1), W(t0, l1)].map(p => ({ ...p, u: p.x / 6, v: p.z / 6 }));
-    // keep park off the river / landmarks: clip crudely by skipping when centre in river
     const mid = W((t0 + t1) / 2, (l0 + l1) / 2);
     if (!inRiver(mid.x, mid.z)) A.add('grass', quad(ps, 0.02));
-    // railings
-    const alongX = Math.abs(e.dx) > 0.5;
-    const pr = W((t0 + t1) / 2, s * (e.hw + e.ws - 0.15));
-    const segL = t1 - t0 - 4;
-    if (segL > 4 && !inRiver(pr.x, pr.z, 2)) {
-      for (let t = t0 + 2; t < t1 - 2; t += 0.45) { const p = W(t, s * (e.hw + e.ws - 0.15)); if (inRiver(p.x, p.z, 2) || inEx(p.x, p.z)) continue; A.add('railing', box(p.x, 0.75, p.z, 0.04, 1.2, 0.04)); }
-      A.add('railing', box(pr.x, 1.3, pr.z, alongX ? segL : 0.06, 0.06, alongX ? 0.06 : segL));
+    // black park railings with gilded tips
+    let segStart = null;
+    for (let t = t0 + 2; t <= t1 - 2; t += 4) {
+      const p = W(t, s * (e.hw + e.ws - 0.15));
+      const ok = !inRiver(p.x, p.z, 2) && !inEx(p.x, p.z);
+      if (ok && !segStart) segStart = p;
+      if ((!ok || t + 4 > t1 - 2) && segStart) { fence('rail', segStart, p, 0.15, 1.25); segStart = null; }
     }
-    // trees
     for (let t = t0 + 8; t < t1 - 8; t += 12 + R() * 14) {
       for (const lat of [e.hw + e.ws + 6 + R() * 6, e.hw + e.ws + 22 + R() * 20, e.hw + e.ws + 45 + R() * 40]) {
         const p = W(t + R() * 6, s * lat);
@@ -296,41 +351,98 @@ export async function buildCity(net, stage, opts = {}) {
     }
   }
 
-  function facadeFor(e) { const list = e.o.facades || SIDE_DEFAULT_FACADES; return list[(R() * list.length) | 0]; }
-  function addBuilding(cx, cz, sx, sz, floors, kind, shopFront) {
-    const base = shopFront ? 4.2 : 0;
-    const H = base + floors * 3.2;
+  // ---- London building styles ----
+  function pick(a) { return a[(R() * a.length) | 0]; }
+  function upperH(f) { return Math.floor(f / 2) * 6.4 + (f % 2) * 3.6; }
+  function styleOf(e) { return STYLES[e.o.style] || STYLES.highstreet; }
+  function facadeFor(e) { return pick(styleOf(e).kinds); }
+
+  // mansard / pitched roof: frustum with slate texture
+  function addRoof(cx, y, cz, sx, sz, h, topK) {
+    const g = new THREE.CylinderGeometry(0.7071 * topK, 0.7071, 1, 4, 1);
+    g.rotateY(Math.PI / 4); g.scale(sx, h, sz); g.translate(cx, y + h / 2, cz);
+    const ng = g.toNonIndexed(); const uv = ng.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (sx + sz) / 2, uv.getY(i) * h / 2);
+    A.add('slate', ng);
+  }
+  // front = unit vector from the building towards the street; along = unit vector along the street
+  function addBuilding(cx, cz, sx, sz, floors, kind, ground, o = {}) {
+    if (ground === true) ground = 'shop';
+    const base = ground ? 4.2 : 0;
+    const H = base + upperH(floors);
     const uo = ((R() * 4) | 0) * 0.25;
-    if (shopFront) A.add('shop', box(cx, 2.1, cz, sx, 4.2, sz, 24, 4.2, ((R() * 4) | 0) * 0.25));
+    if (ground) A.add('g-' + ground, box(cx, 2.1, cz, sx, 4.2, sz, 24, 4.2, ((R() * 4) | 0) * 0.25));
     A.add('f-' + kind, box(cx, (base + H) / 2, cz, sx, H - base, sz, 12, 6.4, uo));
-    if (kind !== 'glass') {
-      A.add('trim', box(cx, H + 0.3, cz, sx + 0.5, 0.6, sz + 0.5, 2, 1));
-      if (R() < 0.6) { A.add('roof', box(cx, H + 1.6, cz, sx - 1.2, 2.2, sz - 1.2, 4, 4)); }
-      if (kind === 'brick' || kind === 'stock' || kind === 'redbrick') {
-        const n = 1 + ((R() * 3) | 0);
-        for (let i = 0; i < n; i++) A.add('f-' + kind, box(cx + (R() - 0.5) * sx * 0.7, H + 2.8, cz + (R() - 0.5) * sz * 0.7, 1.2, 2.6, 1.2, 12, 6.4));
+    const front = o.front, along = front ? { x: -front.z, z: front.x } : null;
+    const wAlong = front ? (Math.abs(front.x) > 0.5 ? sz : sx) : 0, dDepth = front ? (Math.abs(front.x) > 0.5 ? sx : sz) : 0;
+    if (kind === 'glass' || kind === 'cityStone') {
+      A.add('trim', box(cx, H + 0.4, cz, sx + 0.2, 0.8, sz + 0.2, 2, 1));
+      if (R() < 0.5) A.add('f-' + kind, box(cx, H + 3.2, cz, sx * 0.72, 6.4, sz * 0.72, 12, 6.4));
+      return H;
+    }
+    // cornice
+    A.add('trim', box(cx, H + 0.25, cz, sx + 0.7, 0.5, sz + 0.7, 2, 1));
+    const st = o.style || STYLES.highstreet;
+    if (st.balustrade) A.add('trim', box(cx, H + 0.95, cz, sx - 0.2, 0.9, sz - 0.2, 2, 1));
+    const roofType = R() < st.mansard ? 'mansard' : st.roof;
+    if (roofType === 'mansard') {
+      const rh = 3.2;
+      addRoof(cx, H + (st.balustrade ? 0.5 : 0.5), cz, sx - 0.6, sz - 0.6, rh, 0.55);
+      if (front && wAlong > 4) { // dormers on the street side
+        const n = Math.max(1, Math.floor(wAlong / 3.2));
+        const d0 = (dDepth - 0.6) / 2 * (1 - 0.45 * 0.45) - 0.35;
+        for (let i = 0; i < n; i++) {
+          const off = (i - (n - 1) / 2) * (wAlong / n);
+          const px = cx + front.x * d0 + along.x * off, pz = cz + front.z * d0 + along.z * off;
+          A.add('slate', box(px, H + 0.5 + rh * 0.45 + 0.75, pz, Math.abs(front.x) > 0.5 ? 1.3 : 1.25, 1.5, Math.abs(front.x) > 0.5 ? 1.25 : 1.3, 2, 2));
+          const wx = px + front.x * 0.64, wz = pz + front.z * 0.64;
+          A.add('dormer', box(wx, H + 0.5 + rh * 0.45 + 0.8, wz, Math.abs(front.x) > 0.5 ? 0.04 : 0.95, 1.05, Math.abs(front.x) > 0.5 ? 0.95 : 0.04, 1, 1));
+        }
       }
-    } else if (R() < 0.5) {
-      A.add('f-glass', box(cx, H + 3.2, cz, sx * 0.7, 6.4, sz * 0.7, 12, 6.4));
+    } else if (roofType === 'chimneys') {
+      addRoof(cx, H + 0.5, cz, sx - 0.8, sz - 0.8, 1.8, 0.12);
+    }
+    // chimney stacks with pots on the party walls
+    if ((roofType === 'chimneys' || (roofType === 'mansard' && R() < 0.6)) && front) {
+      for (const e2 of [-1, 1]) {
+        const off = e2 * (wAlong / 2 - 0.5);
+        const px = cx + along.x * off, pz = cz + along.z * off;
+        const cw = Math.min(3.5, dDepth * 0.35);
+        const ch = roofType === 'mansard' ? 4.6 : 3.2;
+        A.add(kind === 'stucco' || kind === 'portland' || kind === 'regent' ? 'trim' : 'f-' + kind, box(px, H + 0.5, pz, Math.abs(along.x) > 0.5 ? 0.9 : cw, ch, Math.abs(along.x) > 0.5 ? cw : 0.9, 12, 6.4));
+        const np = 3 + ((R() * 3) | 0);
+        for (let k = 0; k < np; k++) {
+          const po = (k - (np - 1) / 2) * (cw / np);
+          const pot = new THREE.CylinderGeometry(0.13, 0.16, 0.6, 6); pot.translate(px + (Math.abs(along.x) > 0.5 ? 0 : po), H + 0.5 + ch + 0.3, pz + (Math.abs(along.x) > 0.5 ? po : 0));
+          A.add('pot', pot.toNonIndexed());
+        }
+      }
     }
     return H;
   }
   function addBuildings(e, s, t0, t1) {
     const alongX = Math.abs(e.dx) > 0.5;
     const W = (t, lat) => net.toWorld(e, t, lat);
-    const front = e.hw + e.ws + 0.3;
-    const kindBase = facadeFor(e);
+    const st = styleOf(e);
+    const frontLat = e.hw + e.ws + 0.3;
+    const lx = e.dz, lz = -e.dx;
+    const front = { x: -s * lx, z: -s * lz }; // towards the street
+    const baseFloors = st.floors[0] + ((R() * (st.floors[1] - st.floors[0] + 1)) | 0);
+    const kindBase = pick(st.kinds);
     let t = t0 + 1;
     while (t < t1 - 6) {
-      const w = Math.min(t1 - t - 1, 8 + R() * 12);
-      if (w < 6) break;
+      const w = Math.min(t1 - t - 1, st.uniform ? 6 + R() * 8 : 7 + R() * 13);
+      if (w < 5) break;
       const d = 14 + R() * 8;
-      const p = W(t + w / 2, s * (front + d / 2));
+      const p = W(t + w / 2, s * (frontLat + d / 2));
       const sx = alongX ? w : d, sz = alongX ? d : w;
       if (!footprintFree(p.x, p.z, sx - 0.6, sz - 0.6)) { t += 4; continue; }
-      const kind = R() < 0.7 ? kindBase : facadeFor(e);
-      const floors = kind === 'glass' ? 4 + ((R() * 6) | 0) : 2 + ((R() * 3) | 0);
-      addBuilding(p.x, p.z, sx, sz, floors, kind, kind !== 'stucco' && R() < 0.75);
+      const kind = st.uniform ? (R() < 0.85 ? kindBase : pick(st.kinds)) : pick(st.kinds);
+      let floors = st.uniform ? baseFloors : st.floors[0] + ((R() * (st.floors[1] - st.floors[0] + 1)) | 0);
+      const ground = pick(st.ground);
+      addBuilding(p.x, p.z, sx, sz, floors, kind, ground, { front, style: st });
+      // basement-area railings in front of stucco/Georgian houses
+      if (ground === 'stucco' && !inRiver(p.x, p.z, 4)) fence('rail', W(t + 0.4, s * (frontLat - 1.0)), W(t + w - 0.4, s * (frontLat - 1.0)), 0.15, 1.05);
       t += w;
     }
     // back row (taller, gives a dense skyline)
@@ -338,11 +450,12 @@ export async function buildCity(net, stage, opts = {}) {
     while (t < t1 - 12) {
       const w = 18 + R() * 22, d = 20 + R() * 20;
       if (t + w > t1) break;
-      const p = W(t + w / 2, s * (front + 24 + d / 2));
+      const p = W(t + w / 2, s * (frontLat + 24 + d / 2));
       const sx = alongX ? w : d, sz = alongX ? d : w;
       if (footprintFree(p.x, p.z, sx, sz)) {
-        const kind = facadeFor(e);
-        addBuilding(p.x, p.z, sx, sz, kind === 'glass' ? 6 + ((R() * 10) | 0) : 4 + ((R() * 3) | 0), kind, false);
+        const kind = pick(st.kinds);
+        const f = (kind === 'glass' || kind === 'cityStone') ? 8 + ((R() * 10) | 0) : st.floors[1] + 1 + ((R() * 2) | 0);
+        addBuilding(p.x, p.z, sx, sz, f, kind, false, { front, style: st });
       }
       t += w + 2;
     }
@@ -357,7 +470,7 @@ export async function buildCity(net, stage, opts = {}) {
       const e = arm.edge; const ax = arm.dx, az = arm.dz; // pointing from node into the edge
       const w = 2 * (e.hw + e.ws) + 16, d = 16;
       const cx = n.x - ax * (d / 2 + 0.5), cz = n.z - az * (d / 2 + 0.5);
-      if (!inRiver(cx, cz, 10) && !inEx(cx, cz)) addBuilding(cx, cz, Math.abs(ax) > 0.5 ? d : w, Math.abs(ax) > 0.5 ? w : d, 3 + ((R() * 3) | 0), facadeFor(e), true);
+      if (!inRiver(cx, cz, 10) && !inEx(cx, cz)) addBuilding(cx, cz, Math.abs(ax) > 0.5 ? d : w, Math.abs(ax) > 0.5 ? w : d, styleOf(e).floors[1], facadeFor(e), pick(styleOf(e).ground), { front: { x: ax, z: az }, style: styleOf(e) });
       continue;
     }
     A.add('asphalt', quad([{ x: n.x - N, z: n.z - N, u: (n.x - N), v: (n.z - N) }, { x: n.x + N, z: n.z - N, u: n.x + N, v: n.z - N }, { x: n.x + N, z: n.z + N, u: n.x + N, v: n.z + N }, { x: n.x - N, z: n.z + N, u: n.x - N, v: n.z + N }], 0.0));
@@ -387,6 +500,19 @@ export async function buildCity(net, stage, opts = {}) {
       chain.push([N, N]);
       const poly = chain.map(([u, v]) => toW(u, v));
       A.add('paving', extrude(poly, 0, 0.15));
+      if (n.type === 'j' && q.A && q.B) {
+        const cu = q.B.hw + FILLET, cv = q.A.hw + FILLET;
+        for (let k = 0; k < 4; k++) { const ang = -Math.PI / 2 - (k + 0.5) / 4 * Math.PI / 2; bollards.push(toW(cu + Math.cos(ang) * (FILLET - 0.45), cv + Math.sin(ang) * (FILLET - 0.45))); }
+      }
+    }
+    // street name plates at the corners (each arm, both sides)
+    for (const a of n.arms) {
+      const nm = a.edge.o.name; if (!nm || n.type === 'e') continue;
+      for (const sd of [1, -1]) {
+        const lx2 = a.dz * sd, lz2 = -a.dx * sd; // perpendicular, pointing away from the road centre line
+        const d = n.N + 2.5, lat = a.hw + a.edge.ws - 0.6;
+        signs.push({ x: n.x + a.dx * d + lx2 * lat, z: n.z + a.dz * d + lz2 * lat, nx: -lx2, nz: -lz2, name: nm, pc: a.edge.o.pc || stage.pc || 'SW1', borough: a.edge.o.borough || stage.borough || 'CITY OF WESTMINSTER' });
+      }
     }
     if (n.type === 'r') {
       // island
@@ -404,6 +530,7 @@ export async function buildCity(net, stage, opts = {}) {
         const hl = 2.5, hwI = 0.45;
         A.add('paving', extrude([{ x: sp.x - a.dz * hwI - a.dx * hl, z: sp.z + a.dx * hwI - a.dz * hl }, { x: sp.x + a.dz * hwI - a.dx * hl, z: sp.z - a.dx * hwI - a.dz * hl }, { x: sp.x + a.dz * hwI + a.dx * hl, z: sp.z - a.dx * hwI + a.dz * hl }, { x: sp.x - a.dz * hwI + a.dx * hl, z: sp.z + a.dx * hwI + a.dz * hl }], 0, 0.15));
         net.obstacles.push({ x: sp.x, z: sp.z, hx: Math.abs(a.dx) > 0.5 ? hl : hwI, hz: Math.abs(a.dx) > 0.5 ? hwI : hl, kind: 'island' });
+        keepLefts.push({ x: sp.x + a.dx * (hl - 0.4), z: sp.z + a.dz * (hl - 0.4), face: Math.atan2(a.dx, a.dz) });
       }
       // ring lane dashes (inner edge guide)
       for (let a = 0; a < Math.PI * 2; a += 0.12) {
@@ -424,6 +551,8 @@ export async function buildCity(net, stage, opts = {}) {
             const q = [S(tt - 0.1, lat), S(tt + 0.1, lat), S(tt + 0.1, lat + 0.4), S(tt - 0.1, lat + 0.4)];
             A.add('white', quad(q.map(o => ({ ...o, u: 0, v: 0 })), 0.012));
           }
+          // pedestrian guard rails either side of the approach, LOOK RIGHT at the crossing
+          for (const sd of [1, -1]) { fence('guard', S(N + 4.4, sd * (a.hw + 0.45)), S(Math.min(N + 16, a.edge.len - 2), sd * (a.hw + 0.45)), 0.15, 1.0, 2.0); lookRight(S(N + 2.1, sd * a.hw), sd > 0 ? -lx : lx, sd > 0 ? -lz : lz); }
           // signal pole on the left of inbound traffic
           const pp = S(sd + 0.6, a.hw + 0.55);
           lightHeads.push({ node: n, axis: Math.abs(a.dx) > 0.5 ? 'x' : 'z', x: pp.x, z: pp.z, face: Math.atan2(a.dx, a.dz) });
@@ -444,7 +573,7 @@ export async function buildCity(net, stage, opts = {}) {
 
   // ---- generic blocks (e.g. County Hall) ----
   for (const b of stage.blocks || []) {
-    addBuilding(b.x, b.z, b.w, b.d, Math.round(b.h / 3.2), b.facade || 'portland', false);
+    addBuilding(b.x, b.z, b.w, b.d, Math.round(b.h / 3.2), b.facade || 'portland', 'portland', { style: STYLES.whitehall });
   }
 
   // ---- bus stops ----
@@ -459,7 +588,7 @@ export async function buildCity(net, stage, opts = {}) {
     for (const [ta, tb, la, lb] of [[st.t - 24, st.t + 4, e.hw - 3.3, e.hw - 3.15], [st.t - 24, st.t - 23.85, e.hw - 3.3, e.hw - 0.1], [st.t + 3.85, st.t + 4, e.hw - 3.3, e.hw - 0.1]]) {
       A.add('yellow', quad([P(ta, la), P(tb, la), P(tb, lb), P(ta, lb)].map(o => ({ ...o, u: 0, v: 0 })), 0.014));
     }
-    const lettering = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 7), new THREE.MeshLambertMaterial({ map: TX.textTexture(['BUS', 'STOP'], { w: 128, h: 360, bg: 'rgba(0,0,0,0)', fg: '#e2b42c', font: 'bold 80px Arial', key: 'busstopmark' }), transparent: true, depthWrite: false }));
+    const lettering = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 7), new THREE.MeshLambertMaterial({ map: TX.textTexture(['STOP', 'BUS'], { w: 128, h: 360, bg: 'rgba(0,0,0,0)', fg: '#e2b42c', font: 'bold 80px Arial', key: 'busstopmark' }), transparent: true, depthWrite: false }));
     lettering.rotation.x = -Math.PI / 2; lettering.rotation.z = Math.atan2(-dx, -dz); // text reads toward approaching driver
     const lp = P(st.t - 12, e.hw - 1.7); lettering.position.set(lp.x, 0.016, lp.z); group.add(lettering);
     // flag pole
@@ -482,22 +611,27 @@ export async function buildCity(net, stage, opts = {}) {
     stopsOut.push({ ...st, index: i, edge: e, from, dx, dz, lx, lz, hw: e.hw, pole, shelter: sc, P });
   }
 
-  // ---- instanced trees ----
+  // ---- instanced London plane trees ----
   if (trees.length) {
-    const trunkG = new THREE.CylinderGeometry(0.18, 0.28, 4, 6); trunkG.translate(0, 2, 0);
-    const canG = new THREE.IcosahedronGeometry(1, 1);
-    const trunk = new THREE.InstancedMesh(trunkG, new THREE.MeshLambertMaterial({ color: 0x5e5446 }), trees.length);
-    const can = new THREE.InstancedMesh(canG, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), trees.length * 2);
+    const trunkG = new THREE.CylinderGeometry(0.2, 0.32, 6.5, 7); trunkG.translate(0, 3.25, 0);
+    const uv = trunkG.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2, uv.getY(i) * 3);
+    const canG = new THREE.IcosahedronGeometry(1, 2);
+    { const pa = canG.attributes.position; const rr = TX.rand(5); for (let i = 0; i < pa.count; i++) { const k = 0.85 + rr() * 0.3; pa.setXYZ(i, pa.getX(i) * k, pa.getY(i) * k, pa.getZ(i) * k); } canG.computeVertexNormals(); }
+    const bark = TX.planeTrunkTexture();
+    const trunk = new THREE.InstancedMesh(trunkG, new THREE.MeshLambertMaterial({ map: bark }), trees.length);
+    const BL = 3;
+    const can = new THREE.InstancedMesh(canG, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), trees.length * BL);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color();
+    const blobs = [[0, 5.6, 0, 2.4, 1.6], [0.7, 8.0, -0.4, 3.1, 2.4], [-0.5, 10.3, 0.5, 2.3, 2.0]];
     trees.forEach((t, i) => {
-      m.compose(p.set(t.x, 0, t.z), q.identity(), s.set(t.s, t.s * 1.1, t.s)); trunk.setMatrixAt(i, m);
-      for (let k = 0; k < 2; k++) {
-        const r = 2.3 * t.s;
+      m.compose(p.set(t.x, 0, t.z), q.setFromAxisAngle(UP, R() * 6), s.set(t.s, t.s, t.s)); trunk.setMatrixAt(i, m);
+      const hue = 0.22 + R() * 0.06;
+      blobs.forEach(([ox, oy, oz, rh, rv], k) => {
         q.setFromAxisAngle(UP, R() * 6);
-        m.compose(p.set(t.x + (k ? 0.6 : -0.4) * t.s, (k ? 6.8 : 5.4) * t.s, t.z + (k ? -0.5 : 0.3) * t.s), q, s.set(r * (k ? 0.85 : 1.1), r * (k ? 0.8 : 0.85), r * (k ? 0.9 : 1.05)));
-        can.setMatrixAt(i * 2 + k, m);
-        col.setHSL(0.24 + R() * 0.06, 0.38 + R() * 0.15, 0.24 + R() * 0.1); can.setColorAt(i * 2 + k, col);
-      }
+        m.compose(p.set(t.x + ox * t.s + (R() - 0.5), oy * t.s, t.z + oz * t.s + (R() - 0.5)), q, s.set(rh * t.s, rv * t.s, rh * t.s * (0.9 + R() * 0.2)));
+        can.setMatrixAt(i * BL + k, m);
+        col.setHSL(hue + R() * 0.02, 0.36 + R() * 0.12, 0.22 + R() * 0.08 + k * 0.02); can.setColorAt(i * BL + k, col);
+      });
     });
     group.add(trunk, can);
   }
@@ -571,6 +705,23 @@ export async function buildCity(net, stage, opts = {}) {
     obstacles.push({ x: p.x, z: p.z, hx: 0.5, hz: 0.5, kind: 'prop' });
   }
 
+  // ---- bollards / street name plates / keep-left bollards ----
+  if (bollards.length) {
+    const bg = new THREE.CylinderGeometry(0.11, 0.14, 0.95, 8); bg.translate(0, 0.62, 0);
+    const bm = new THREE.InstancedMesh(bg, mats.black, bollards.length); const mm = new THREE.Matrix4();
+    bollards.forEach((b, i) => { mm.makeTranslation(b.x, 0, b.z); bm.setMatrixAt(i, mm); }); group.add(bm);
+  }
+  for (const sg of signs) {
+    const g = new THREE.Group(); g.position.set(sg.x, 0.15, sg.z); g.rotation.y = Math.atan2(sg.nx, sg.nz);
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.48, 0.05), [mats.white, mats.white, mats.white, mats.white, new THREE.MeshLambertMaterial({ map: TX.streetSignTexture(sg.name, sg.pc, sg.borough) }), mats.white]);
+    plate.position.y = 1.15; g.add(plate);
+    for (const x of [-0.85, 0.85]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.0, 0.06), mats.black); leg.position.set(x, 0.5, -0.04); g.add(leg); }
+    group.add(g);
+  }
+  if (keepLefts.length) {
+    const EX = await import('./extras.js');
+    for (const k of keepLefts) { const o = EX.createKeepLeft(); o.position.set(k.x, 0.15, k.z); o.rotation.y = k.face; group.add(o); }
+  }
   // ---- landmarks ----
   const mods = {};
   for (const l of stage.landmarks || []) {
@@ -581,6 +732,15 @@ export async function buildCity(net, stage, opts = {}) {
       o.position.set(l.x, l.y || 0, l.z); o.rotation.y = l.rot || 0;
       group.add(o);
       o.traverse(c => { if (c.userData.update) updaters.push(c.userData.update); });
+      if (l.island) { // traffic island in the middle of the road (e.g. the Cenotaph)
+        const { hx, hz } = l.island;
+        const poly = [{ x: l.x - hx, z: l.z - hz }, { x: l.x + hx, z: l.z - hz }, { x: l.x + hx, z: l.z + hz }, { x: l.x - hx, z: l.z + hz }];
+        const ig = extrude(poly, 0, 0.15); const im = new THREE.Mesh(ig, mats.paving); group.add(im);
+        obstacles.push({ x: l.x, z: l.z, hx, hz, kind: 'wall' });
+        const EX = await import('./extras.js');
+        for (const sd of [-1, 1]) { const k = EX.createKeepLeft(); k.position.set(l.x, 0.15, l.z + sd * (hz - 0.4)); k.rotation.y = sd > 0 ? 0 : Math.PI; group.add(k); }
+      }
+      if (l.gate) obstacles.push({ x: l.x, z: l.z, hx: l.gate.hx, hz: l.gate.hz, kind: 'wall' });
       if (l.solidSides) { // Admiralty Arch: solid masonry either side of the central arch (pavements blocked)
         for (const s of [1, -1]) obstacles.push({ x: l.x, z: l.z + s * 26, hx: 13, hz: 18.5, kind: 'wall' });
       }

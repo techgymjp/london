@@ -144,6 +144,7 @@ export class Network {
   buildLanes() {
     this.lanes = []; // directed lanes on edges
     for (const e of this.edges) {
+      if (e.o.noTraffic) continue;
       for (const fwd of [true, false]) {
         const from = fwd ? e.a : e.b, to = fwd ? e.b : e.a;
         const dx = fwd ? e.dx : -e.dx, dz = fwd ? e.dz : -e.dz;
