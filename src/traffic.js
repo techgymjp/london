@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { polyAt } from './network.js';
 import * as V from './vehicles.js';
 import { rand } from './textures.js';
+import { People, WALK_RATE } from './people.js';
 
 const KINDS = [['cab', 0.24], ['saloon', 0.2], ['hatch', 0.18], ['van', 0.12], ['bus', 0.1], ['lorry', 0.05], ['police', 0.03], ['hatch', 0.08]];
 const DESTS = [['9', 'ALDWYCH'], ['12', 'OXFORD CIRCUS'], ['24', 'HAMPSTEAD HEATH'], ['38', 'VICTORIA'], ['88', 'CAMDEN TOWN'], ['453', 'MARYLEBONE'], ['15', 'BLACKWALL'], ['139', 'WEST HAMPSTEAD']];
@@ -166,6 +167,8 @@ export class Traffic {
     }
     this.updateCrowd(dt, bus);
     this.updateCrossers(dt, bus);
+    this.people.rain = !!weather.rain;
+    this.people.update(dt, this.time);
   }
   ringClear(n, c, bus) {
     const phi = Math.atan2(c.z - n.z, c.x - n.x);
@@ -200,44 +203,32 @@ export class Traffic {
   // ---------- pavement crowd ----------
   initCrowd() {
     const edges = this.net.edges.filter(e => e.len > 40);
-    const n = Math.min(220, edges.reduce((s, e) => s + e.len, 0) / 14 | 0);
-    const bodyG = new THREE.CapsuleGeometry(0.22, 0.95, 3, 8); bodyG.translate(0, 0.72, 0);
-    const headG = new THREE.SphereGeometry(0.12, 8, 6); headG.translate(0, 1.6, 0);
-    this.crowdBody = new THREE.InstancedMesh(bodyG, new THREE.MeshLambertMaterial(), n);
-    this.crowdHead = new THREE.InstancedMesh(headG, new THREE.MeshLambertMaterial(), n);
-    const col = new THREE.Color();
-    const cloth = [0x1d2330, 0x3b3f46, 0x6b2b2b, 0x2d4a6b, 0x8a7a5a, 0x222222, 0xb0a090, 0x4a5a3a, 0xc8102e, 0x5a4a6a];
-    const skin = [0xf1c8a8, 0xd9a47a, 0x8d5a3b, 0x5a3a28, 0xe8b894];
+    const n = Math.min(240, edges.reduce((s, e) => s + e.len, 0) / 13 | 0);
+    this.people = new People(this.group, 420);
     this.crowd = [];
     for (let i = 0; i < n; i++) {
       const e = edges[(this.R() * edges.length) | 0];
-      const p = { e, t: this.R() * e.len, side: this.R() < 0.5 ? 1 : -1, lat: e.hw + 1.4 + this.R() * (e.ws - 2), v: (0.9 + this.R() * 0.7) * (this.R() < 0.5 ? 1 : -1), ph: this.R() * 6 };
-      this.crowd.push(p);
-      this.crowdBody.setColorAt(i, col.setHex(cloth[(this.R() * cloth.length) | 0]));
-      this.crowdHead.setColorAt(i, col.setHex(skin[(this.R() * skin.length) | 0]));
+      const c = { e, t: this.R() * e.len, side: this.R() < 0.5 ? 1 : -1, lat: e.hw + 1.4 + this.R() * (e.ws - 2), v: (1.0 + this.R() * 0.6) * (this.R() < 0.5 ? 1 : -1) };
+      c.person = this.people.add({ pose: 'walk', y: 0.15 });
+      this.crowd.push(c);
     }
-    this.group.add(this.crowdBody, this.crowdHead);
   }
   updateCrowd(dt) {
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     const net = this.net;
-    this.crowd.forEach((c, i) => {
+    for (const c of this.crowd) {
       c.t += c.v * dt;
       if (c.t < c.e.a.N + 2 || c.t > c.e.len - c.e.b.N - 2) { c.v = -c.v; c.t = Math.max(c.e.a.N + 2, Math.min(c.e.len - c.e.b.N - 2, c.t)); }
       const w = net.toWorld(c.e, c.t, c.side * c.lat);
-      if (net.onBridge(w.x, w.z) && false) return;
-      c.ph += dt * 7;
-      q.setFromAxisAngle(up, Math.atan2(c.e.dx * Math.sign(c.v), c.e.dz * Math.sign(c.v)));
-      m.compose(p.set(w.x, 0.15 + Math.abs(Math.sin(c.ph)) * 0.04, w.z), q, s);
-      this.crowdBody.setMatrixAt(i, m); this.crowdHead.setMatrixAt(i, m);
-    });
-    this.crowdBody.instanceMatrix.needsUpdate = true; this.crowdHead.instanceMatrix.needsUpdate = true;
+      const p = c.person; p.x = w.x; p.z = w.z;
+      p.yaw = Math.atan2(c.e.dx * Math.sign(c.v), c.e.dz * Math.sign(c.v));
+      p.phase += Math.abs(c.v) * WALK_RATE * dt;
+    }
   }
 
   // ---------- zebra crossers & jaywalkers ----------
   spawnCrosser(e, t, side, speed = 1.3, jay = false) {
-    const mesh = V.createPedestrian(); this.group.add(mesh);
-    const p = { e, t, lat: side * (e.hw + 1.2), dir: -side, speed, mesh, kind: 'ped', hl: 0.3, hw: 0.3, v: 0, yaw: 0, x: 0, z: 0, jay, wait: jay ? 0 : 1.8 };
+    const person = this.people.add({ pose: 'stand' });
+    const p = { e, t, lat: side * (e.hw + 1.2), dir: -side, speed, person, kind: 'ped', hl: 0.3, hw: 0.3, v: 0, yaw: 0, x: 0, z: 0, jay, wait: jay ? 0 : 1.8 };
     this.crossers.push(p); return p;
   }
   updateCrossers(dt, bus) {
@@ -258,10 +249,10 @@ export class Traffic {
       p.x = w.x; p.z = w.z;
       const dirx = p.e.dz * p.dir, dirz = -p.e.dx * p.dir; // moving in +lat direction = left vector
       p.yaw = Math.atan2(-dirx, -dirz);
-      p.mesh.position.set(p.x, Math.abs(p.lat) > p.e.hw ? 0.15 : 0, p.z); p.mesh.rotation.y = p.yaw;
-      p.mesh.children.forEach?.(() => { });
+      const pp = p.person; pp.x = p.x; pp.z = p.z; pp.y = Math.abs(p.lat) > p.e.hw ? 0.15 : 0; pp.yaw = Math.atan2(dirx, dirz);
+      if (p.wait > 0) pp.pose = 'stand'; else { pp.pose = 'walk'; pp.phase += p.speed * WALK_RATE * dt; }
       p.onRoad = Math.abs(p.lat) < p.e.hw + 0.3;
-      if (Math.abs(p.lat) > p.e.hw + 2.5) { this.group.remove(p.mesh); this.crossers.splice(this.crossers.indexOf(p), 1); }
+      if (Math.abs(p.lat) > p.e.hw + 2.5) { this.people.remove(pp); this.crossers.splice(this.crossers.indexOf(p), 1); }
     }
   }
 

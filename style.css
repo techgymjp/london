@@ -121,3 +121,5 @@ body.touch .hud-bl { bottom: 100px; } body.touch .minimap { width: 120px; height
   .hud-tc { top: auto; bottom: 190px; } .hud-tr { min-width: 140px; padding: 6px 8px; } #h-score { font-size: 18px; }
   .toasts { top: 120px; } .navtext { font-size: 13px; }
 }
+
+button:disabled { opacity: 0.6; cursor: wait; }

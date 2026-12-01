@@ -6,6 +6,7 @@ import { Audio } from './audio.js';
 import * as TX from './textures.js';
 import * as V from './vehicles.js';
 import { BUS_SPECS } from './bus.js';
+import { Music } from './music.js';
 
 // ---------- save data ----------
 const SAVE_KEY = 'londonTopDeck.v1';
@@ -45,6 +46,16 @@ function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h
 addEventListener('resize', resize); resize();
 
 const audio = new Audio();
+const music = new Music();
+// render all music before the game can start
+{
+  const btn = document.getElementById('btn-start'); const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'サウンド準備中… 0%';
+  music.load((p) => { btn.textContent = `サウンド準備中… ${Math.round(p * 100)}%`; })
+    .catch((e) => console.warn('music failed', e))
+    .finally(() => { btn.disabled = false; btn.textContent = label; });
+}
+function startAudio() { audio.start(); if (audio.ctx && !music.ctx) music.attach(audio.ctx, audio.master); }
 const hud = new Hud(document.getElementById('hud'));
 let game = null, paused = false, state = 'menu';
 
@@ -61,6 +72,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') inp.reverseToggle = true;
   if (e.code === 'KeyH') audio.horn();
   if (e.code === 'KeyC') { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; }
+  if (e.code === 'KeyB') { music.enabled = !(music.enabled ?? true); music.setEnabled(music.enabled); hud.toast(music.enabled ? 'BGM ON' : 'BGM OFF'); }
   if (e.code === 'KeyM') { audio.setMuted(!audio.muted); hud.toast(audio.muted ? '消音' : 'サウンドON'); }
   if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
 });
@@ -163,7 +175,7 @@ function garageLoop() {
 }
 
 async function startStage(stage) {
-  audio.start();
+  startAudio();
   show('loading-screen'); state = 'loading';
   $('loading-title').textContent = `STAGE ${stage.no}  ${stage.name}`;
   $('loading-sub').textContent = stage.subtitle;
@@ -185,13 +197,14 @@ async function startStage(stage) {
   show('brief-screen'); state = 'brief';
   renderer.compile(scene, camera);
 }
-function beginDriving() { if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; } show('hud-screen'); state = 'play'; paused = false; hud.toast('Spaceでドア開閉 ・ 矢印キーで運転', 'info'); }
+function beginDriving() { music.play('drive', { volume: 0.55 }); if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; } show('hud-screen'); state = 'play'; paused = false; hud.toast('Spaceでドア開閉 ・ 矢印キーで運転', 'info'); }
 function togglePause() {
   if (state !== 'play') return; paused = !paused;
   $('pause-screen').classList.toggle('hidden', !paused);
 }
 function showResults(stage, res) {
   state = 'result';
+  music.play('clear', { loop: false, fade: 0.2 }); setTimeout(() => { if (state === 'result') music.play('menu'); }, 4500);
   const prevStars = save.stars[stage.id] || 0;
   const unlockedBefore = BUSES.filter(busUnlocked).map(b => b.id);
   save.stars[stage.id] = Math.max(prevStars, res.stars);
@@ -210,15 +223,15 @@ function showResults(stage, res) {
   show('result-screen');
 }
 
-$('btn-start').onclick = () => { audio.start(); renderStages(); show('stage-screen'); state = 'menu'; };
+$('btn-start').onclick = () => { startAudio(); music.play('menu'); renderStages(); show('stage-screen'); state = 'menu'; };
 $('btn-garage').onclick = () => { state = 'garage'; openGarage(); };
 $('btn-garage-back').onclick = () => { state = 'menu'; renderStages(); show('stage-screen'); };
 $('btn-help').onclick = () => show('help-screen');
 $('btn-help-back').onclick = () => show('title-screen');
 $('btn-go').onclick = beginDriving;
 $('btn-resume').onclick = togglePause;
-$('btn-quit').onclick = () => { paused = false; $('pause-screen').classList.add('hidden'); state = 'menu'; renderStages(); show('stage-screen'); };
-$('btn-res-menu').onclick = () => { renderStages(); show('stage-screen'); state = 'menu'; };
+$('btn-quit').onclick = () => { music.play('menu'); paused = false; $('pause-screen').classList.add('hidden'); state = 'menu'; renderStages(); show('stage-screen'); };
+$('btn-res-menu').onclick = () => { music.play('menu'); renderStages(); show('stage-screen'); state = 'menu'; };
 $('btn-pause').onclick = togglePause;
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 

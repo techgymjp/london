@@ -5,6 +5,7 @@ import { buildCity } from './city.js';
 import { Traffic, obbOverlap } from './traffic.js';
 import { Bus } from './bus.js';
 import * as V from './vehicles.js';
+import { WALK_RATE, randomLook } from './people.js';
 
 const MPH = 2.23694;
 export const LIMIT_MPH = 20;
@@ -57,6 +58,7 @@ export class Game {
     // state
     this.time = 0; this.score = 0; this.sat = 80; this.nextStop = 0; this.door = 'closed';
     this.precisions = []; this.violations = { red: 0, crash: 0, ped: 0 }; this.log = [];
+    this.walkers = []; this.leavers = [];
     this.cool = {}; this.boardTimer = 0; this.departTimer = 0; this.bell = false; this.offRoute = 0;
     this.prevDistIn = null; this.ringAngle = null; this.finished = false; this.speedWarn = 0;
     this.events = this.planEvents();
@@ -72,7 +74,6 @@ export class Game {
   }
   dispose() {
     this.scene.remove(this.city.group); this.scene.remove(this.bus.group); this.scene.remove(this.traffic.group);
-    for (const s of this.stops) for (const w of s.waiting) this.scene.remove(w);
     const disp = (o) => o.traverse(c => { if (c.isMesh || c.isInstancedMesh) c.geometry?.dispose?.(); });
     disp(this.city.group); disp(this.traffic.group);
   }
@@ -86,19 +87,18 @@ export class Game {
   }
 
   populateStop(s) {
-    for (const w of s.waiting) this.scene.remove(w);
+    const P = this.traffic.people;
+    for (const w of s.waiting) P.remove(w);
     s.waiting = [];
     for (let i = 0; i < s.waitingCount; i++) {
-      const m = V.createPedestrian();
-      const p = s.P(s.t - 2 - i * 0.9 - Math.random() * 0.4, s.hw + 1.2 + Math.random() * 2.2);
-      m.position.set(p.x, 0.15, p.z); m.rotation.y = Math.atan2(s.lx, s.lz) + (Math.random() - 0.5);
-      this.scene.add(m); s.waiting.push(m);
+      const p = s.P(s.t - 2 - i * 0.85 - Math.random() * 0.4, s.hw + 1.3 + Math.random() * 2.0);
+      s.waiting.push(P.add({ pose: 'stand', x: p.x, y: 0.15, z: p.z, yaw: Math.atan2(-s.lx, -s.lz) + (Math.random() - 0.5) * 1.2 }));
     }
   }
   boardPassenger(dest, initial = false) {
     const b = this.bus;
     const upperFree = b.seats.filter(s => !s.taken);
-    const p = { dest, upper: false, state: 'lower', seat: null, t: 0, x: 0, z: 0, stagger: 0, color: new THREE.Color().setHSL(Math.random(), 0.4, 0.35 + Math.random() * 0.25), skin: [0xf1c8a8, 0xd9a47a, 0x8d5a3b, 0x5a3a28][(Math.random() * 4) | 0] };
+    const p = { dest, upper: false, state: 'lower', seat: null, t: 0, x: 0, z: 0, stagger: 0, look: randomLook() };
     if (upperFree.length && Math.random() < 0.55) {
       // passengers like the front seats on the top deck
       upperFree.sort((a, c) => a.z - c.z + (Math.random() - 0.5) * 3);
@@ -353,20 +353,26 @@ export class Game {
       if (this.boardTimer <= 0) {
         const alight = this.pax.findIndex(p => p.dest === this.nextStop && (p.state === 'lower' || p.state === 'gone' || p.state === 'seated' || p.state === 'downstairs'));
         if (alight >= 0) {
-          const p = this.pax[alight]; if (p.seat) p.seat.taken = false; this.pax.splice(alight, 1);
+          const p = this.pax[alight]; if (p.seat) p.seat.taken = false; this.dropPerson(p); this.pax.splice(alight, 1);
+          // the passenger steps off and walks away along the pavement
+          const d = this.bus.doorPos('exit');
+          const person = this.traffic.people.add({ pose: 'walk', x: d.x, y: 0.15, z: d.z });
+          const away = (Math.random() < 0.5 ? 1 : -1) * (4 + Math.random() * 8);
+          this.leavers.push({ person, tx: d.x + s.lx * (1.5 + Math.random() * 1.5) + s.dx * away, tz: d.z + s.lz * (1.5 + Math.random() * 1.5) + s.dz * away, life: 12 });
           this.score += 5; this.boardTimer = 0.55; this.stopStats.off++;
         } else if (this.pax.some(p => p.dest === this.nextStop)) { this.boardTimer = 0.3; }
         else if (s.waitingCount > 0) {
-          if (this.pax.length >= b.spec.capacity) {
+          if (this.pax.length + this.walkers.length >= b.spec.capacity) {
             if (!s.leftBehind) { s.leftBehind = s.waitingCount; this.sat -= Math.min(10, s.waitingCount); this.toast(`満員です！ ${s.waitingCount}人が乗れませんでした`, 'warn'); }
-            this.finishBoarding(s);
-          } else {
-            s.waitingCount--; const w = s.waiting.pop(); if (w) this.scene.remove(w);
+            if (!this.walkers.length) this.finishBoarding(s);
+          } else if (this.walkers.length < 2) {
+            // next person in the queue walks to the door
+            s.waitingCount--; const person = s.waiting.shift() || this.traffic.people.add({ pose: 'walk', ...s.P(s.t - 3, s.hw + 1.5), y: 0.15 });
             const dest = this.nextStop + 1 + ((Math.random() * (this.stops.length - this.nextStop - 1)) | 0);
-            this.boardPassenger(Math.min(dest, this.stops.length - 1));
-            this.score += 10; this.boardTimer = 0.75; this.stopStats.on++;
-          }
-        } else this.finishBoarding(s);
+            this.walkers.push({ person, dest: Math.min(dest, this.stops.length - 1) });
+            this.boardTimer = 0.8;
+          } else this.boardTimer = 0.2;
+        } else if (!this.walkers.length) this.finishBoarding(s);
       }
     }
     if (this.door === 'done') {
@@ -450,25 +456,38 @@ export class Game {
       }
     }
     if (this.staggered) { this.staggered = false; this.penalty('stagger', '2階の乗客がよろけた！立っている人がいる時は優しく', 10, 5, 2.5); }
-    // render upper-deck passengers
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), pos = new THREE.Vector3(), col = new THREE.Color();
-    let i = 0; const I = b.I;
-    for (const p of this.pax) {
-      if (!p.upper || p.state === 'climbing' || p.state === 'downstairs' || i >= 60) continue;
-      const seated = p.state === 'seated';
-      const lean = p.stagger * Math.sin(this.time * 14) * 0.25 + (seated ? 0 : -b.aLong * 0.03);
-      q.setFromEuler(new THREE.Euler(lean, 0, p.stagger * 0.3));
-      pos.set(p.x, I.floor + (seated ? 0.2 : 0), p.z + (seated ? 0.05 : 0));
-      s.set(1, seated ? 0.8 : 1, 1);
-      m.compose(pos, q, s);
-      b.paxBody.setMatrixAt(i, m); b.paxHead.setMatrixAt(i, m);
-      b.paxBody.setColorAt(i, p.color); b.paxHead.setColorAt(i, col.setHex(p.skin));
-      i++;
+    // people walking to / from the doors
+    const door = this.bus.doorPos('entry');
+    for (const w of [...this.walkers]) {
+      const p = w.person, dx = door.x - p.x, dz = door.z - p.z, d = Math.hypot(dx, dz);
+      p.pose = 'walk'; p.yaw = Math.atan2(dx, dz); p.phase += 1.5 * WALK_RATE * dt;
+      if (d < 0.35 || this.door === 'closed') {
+        this.traffic.people.remove(p); this.walkers.splice(this.walkers.indexOf(w), 1);
+        if (this.door !== 'closed') { this.boardPassenger(w.dest); this.score += 10; this.stopStats.on++; }
+      } else { p.x += dx / d * 1.5 * dt; p.z += dz / d * 1.5 * dt; }
     }
-    b.paxBody.count = i; b.paxHead.count = i;
-    b.paxBody.instanceMatrix.needsUpdate = true; b.paxHead.instanceMatrix.needsUpdate = true;
-    if (b.paxBody.instanceColor) b.paxBody.instanceColor.needsUpdate = true; if (b.paxHead.instanceColor) b.paxHead.instanceColor.needsUpdate = true;
+    for (const l of [...this.leavers]) {
+      const p = l.person, dx = l.tx - p.x, dz = l.tz - p.z, d = Math.hypot(dx, dz);
+      l.life -= dt;
+      if (d > 0.2) { p.pose = 'walk'; p.yaw = Math.atan2(dx, dz); p.phase += 1.3 * WALK_RATE * dt; p.x += dx / d * 1.3 * dt; p.z += dz / d * 1.3 * dt; } else p.pose = 'stand';
+      if (l.life <= 0) { this.traffic.people.remove(p); this.leavers.splice(this.leavers.indexOf(l), 1); }
+    }
+    // upper-deck passengers (articulated, inside the bus)
+    const I = b.I, BP = b.people;
+    for (const p of this.pax) {
+      const show = p.upper && p.state !== 'climbing' && p.state !== 'downstairs';
+      if (!show) { if (p.person) { BP.remove(p.person); p.person = null; } continue; }
+      if (!p.person) p.person = BP.add({ look: p.look });
+      const pp = p.person, seated = p.state === 'seated';
+      pp.x = p.x; pp.z = p.z + (seated ? 0.02 : 0); pp.y = I.floor + (seated ? 0.05 : 0);
+      if (seated) { pp.pose = 'sit'; pp.yaw = Math.PI; }
+      else { pp.pose = 'walk'; const dx = p.x - (p.px ?? p.x), dz = p.z - (p.pz ?? p.z); if (Math.abs(dx) + Math.abs(dz) > 1e-4) pp.yaw = Math.atan2(dx, dz); pp.phase += 0.9 * WALK_RATE * dt * (p.stagger > 0 ? 0.3 : 1); }
+      pp.lean = (p.stagger * Math.sin(this.time * 14) * 0.25) + (seated ? 0 : -b.aLong * 0.03); pp.roll = p.stagger * 0.3 + (seated ? -b.aLat * 0.01 : -b.aLat * 0.04);
+      p.px = p.x; p.pz = p.z;
+    }
+    BP.update(dt, this.time);
   }
+  dropPerson(p) { if (p.person) { this.bus.people.remove(p.person); p.person = null; } }
   comfort(dt) {
     const b = this.bus;
     if (b.aLong < -2.8 && Math.abs(b.v) > 0.5) { if (this.penalty('hardbrake', '急ブレーキ！乗客がよろけた', 5 + this.standing * 2, 3 + this.standing * 0.5, 2.5)) this.audio.gasp(); }

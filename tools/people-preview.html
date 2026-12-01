@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#9fb3c4;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { People, VARIANTS, randomLook } from '../src/people.js';
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0xa9bccb);
+s.add(new THREE.HemisphereLight(0xe8eef5, 0x5a554e, 1.6)); const d = new THREE.DirectionalLight(0xfff1dc, 1.6); d.position.set(-0.6, 1, 0.8); s.add(d);
+const gr = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.MeshLambertMaterial({ color: 0x9d9a93 })); gr.rotation.x = -Math.PI / 2; s.add(gr);
+const P = new People(s, 100); P.rain = q.has('rain');
+let k = 0;
+for (const v of VARIANTS) for (let j = 0; j < 4; j++) { const p = P.add({ look: randomLook(Math.random, v), x: (k % 8) * 0.9 - 3.2, z: Math.floor(k / 8) * 1.4 - 1, yaw: 0.4, pose: j === 3 ? 'sit' : j === 2 ? 'stand' : 'walk', phase: j * 2 }); p.y = p.pose === 'sit' ? 0 : 0; k++; }
+P.update(0);
+const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100); cam.position.set(+q.get('x') || 0.5, +q.get('y') || 3.2, +q.get('z') || 7.5); cam.lookAt(0, 0.9, 0.2);
+r.render(s, cam);
+</script></body></html>

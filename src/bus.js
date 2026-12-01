@@ -2,6 +2,7 @@
 // plus the upper-deck interior seen from the front seat.
 import * as THREE from 'three';
 import * as TX from './textures.js';
+import { People } from './people.js';
 
 export const BUS_SPECS = {
   modern: { length: 11.2, width: 2.55, wheelbase: 5.9, front: 2.55, maxSpeed: 14, accel: 1.45, brake: 4.6, steerMax: 0.6, capacity: 80, upperRows: 10, label: 'Modern' },
@@ -58,6 +59,12 @@ export class Bus {
       { lx: -hw, lz: zr, tag: 'wheel-rl' }, { lx: hw, lz: zr, tag: 'wheel-rr' },
       { lx: -hw, lz: hl, tag: 'rl' }, { lx: hw, lz: hl, tag: 'rr' },
     ].map(p => ({ ...p, ...this.toWorld(p.lx, p.lz) }));
+  }
+  // kerb-side door positions (world), slightly outside the bus on the pavement side
+  doorPos(which = 'entry') {
+    const s = this.spec, hw = s.width / 2 + 0.6, hl = s.length / 2;
+    const lz = (this.type === 'modern' || this.type === 'special') ? (which === 'entry' ? -hl + 1.3 : 0.6) : hl - 0.7;
+    return this.toWorld(-hw, lz);
   }
   saveState() { return { x: this.x, z: this.z, yaw: this.yaw }; }
   restore(st) { this.x = st.x; this.z = st.z; this.yaw = st.yaw; }
@@ -227,13 +234,8 @@ export class Bus {
     // eye position: front-left seat
     this.eye = new THREE.Vector3(0, I.floor + 1.14, zF + 1.35); // centre of the front window, looking straight down the road
     this.I = I;
-    // upper deck passengers (instanced)
-    const bodyG = new THREE.CapsuleGeometry(0.2, 0.55, 3, 8); bodyG.translate(0, 0.55, 0);
-    const headG = new THREE.SphereGeometry(0.12, 10, 8); headG.translate(0, 1.13, 0);
-    this.paxBody = new THREE.InstancedMesh(bodyG, L({ color: 0xffffff }), 60);
-    this.paxHead = new THREE.InstancedMesh(headG, L({ color: 0xffffff }), 60);
-    this.paxBody.count = 0; this.paxHead.count = 0; this.paxBody.frustumCulled = false; this.paxHead.frustumCulled = false;
-    g.add(this.paxBody, this.paxHead);
+    // upper deck passengers
+    this.people = new People(g, 70);
     // rain drops on the front glass
     this.drops = [];
     const dm = new THREE.SpriteMaterial({ map: TX.dropTexture(), transparent: true, depthWrite: false, opacity: 0.8 });
