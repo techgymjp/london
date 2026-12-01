@@ -90,7 +90,7 @@ function makeMats(rain) {
     asphalt: L({ map: tex(TX.asphaltTexture(), 1, 1) }), redAsphalt: L({ color: 0x8c3b32 }),
     paving: L({ map: TX.pavingTexture() }), grass: L({ map: TX.grassTexture() }), gravel: L({ map: TX.gravelTexture() }),
     stone: L({ map: TX.stoneTexture('#b8ae96') }), trim: L({ map: TX.stoneTexture('#d8d0bd', 'trim') }), roof: L({ map: TX.roofTexture() }),
-    shop: L({ map: TX.shopTexture() }), white: L({ color: 0xeeeeea }), yellow: L({ color: 0xe2b42c }), black: L({ color: 0x1c1d1e }),
+    shop: L({ map: TX.shopTexture() }), white: L({ color: 0xeeeeea, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), yellow: L({ color: 0xe2b42c, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), black: L({ color: 0x1c1d1e }),
     darkGreen: L({ color: 0x1f2d26 }), ground: L({ color: 0x6b6d66 }), water: L({ map: TX.waterTexture(), color: rain ? 0x8a9496 : 0xb8c4c4 }),
     glass: new THREE.MeshPhongMaterial({ color: 0x9fb4bf, transparent: true, opacity: 0.35, shininess: 80 }),
     red: L({ color: 0xc8102e }), lamp: new THREE.MeshBasicMaterial({ color: 0xfff1c8 }), metal: L({ color: 0x6d7378 }),
@@ -101,7 +101,7 @@ function makeMats(rain) {
   m.slate = L({ map: TX.slateTexture() }); m.dormer = L({ map: TX.dormerTexture() }); m.pot = L({ color: 0xa0583a });
   m.rail = L({ map: TX.canvasTex('railing', 64, 128, (g) => { g.clearRect(0, 0, 64, 128); g.fillStyle = '#121212'; for (let x = 4; x < 64; x += 11) { g.fillRect(x, 12, 3, 116); g.fillStyle = '#b8932e'; g.beginPath(); g.moveTo(x - 2, 14); g.lineTo(x + 1.5, 2); g.lineTo(x + 5, 14); g.fill(); g.fillStyle = '#121212'; } g.fillRect(0, 18, 64, 4); g.fillRect(0, 116, 64, 4); }), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
   m.guard = L({ map: TX.canvasTex('guardrail', 128, 64, (g) => { g.clearRect(0, 0, 128, 64); g.fillStyle = '#b9bdc0'; g.fillRect(0, 2, 128, 5); g.fillRect(0, 56, 128, 5); g.fillRect(0, 2, 5, 62); g.fillRect(123, 2, 5, 62); for (let x = 12; x < 120; x += 9) g.fillRect(x, 6, 3, 52); }), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
-  m.busLane = L({ color: 0xb8463c });
+  m.busLane = L({ color: 0xb8463c, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   m.asphalt.map.repeat.set(0.25, 0.25);
   return m;
 }
@@ -131,8 +131,8 @@ export async function buildCity(net, stage, opts = {}) {
   const river = stage.river;
 
   let _blt, _lr;
-  const busLaneTextMat = () => _blt || (_blt = new THREE.MeshLambertMaterial({ map: TX.textTexture(['LANE', 'BUS'], { w: 128, h: 320, bg: 'rgba(0,0,0,0)', fg: '#f2f2f2', font: 'bold 76px Arial', key: 'buslanetext' }), transparent: true, depthWrite: false }));
-  const lookRightMat = () => _lr || (_lr = new THREE.MeshLambertMaterial({ map: TX.textTexture('LOOK RIGHT  →', { w: 512, h: 96, bg: 'rgba(0,0,0,0)', fg: '#f2f2f2', font: 'bold 64px Arial', key: 'lookright' }), transparent: true, depthWrite: false }));
+  const busLaneTextMat = () => _blt || (_blt = new THREE.MeshLambertMaterial({ map: TX.textTexture(['LANE', 'BUS'], { w: 128, h: 320, bg: 'rgba(0,0,0,0)', fg: '#f2f2f2', font: 'bold 76px Arial', key: 'buslanetext' }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }));
+  const lookRightMat = () => _lr || (_lr = new THREE.MeshLambertMaterial({ map: TX.textTexture('LOOK RIGHT  →', { w: 512, h: 96, bg: 'rgba(0,0,0,0)', fg: '#f2f2f2', font: 'bold 64px Arial', key: 'lookright' }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }));
   // LOOK RIGHT painted at the kerb: p = kerb point, ux/uz = direction from kerb into the road
   function lookRight(p, ux, uz) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.5), lookRightMat());
@@ -588,7 +588,7 @@ export async function buildCity(net, stage, opts = {}) {
     for (const [ta, tb, la, lb] of [[st.t - 24, st.t + 4, e.hw - 3.3, e.hw - 3.15], [st.t - 24, st.t - 23.85, e.hw - 3.3, e.hw - 0.1], [st.t + 3.85, st.t + 4, e.hw - 3.3, e.hw - 0.1]]) {
       A.add('yellow', quad([P(ta, la), P(tb, la), P(tb, lb), P(ta, lb)].map(o => ({ ...o, u: 0, v: 0 })), 0.014));
     }
-    const lettering = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 7), new THREE.MeshLambertMaterial({ map: TX.textTexture(['STOP', 'BUS'], { w: 128, h: 360, bg: 'rgba(0,0,0,0)', fg: '#e2b42c', font: 'bold 80px Arial', key: 'busstopmark' }), transparent: true, depthWrite: false }));
+    const lettering = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 7), new THREE.MeshLambertMaterial({ map: TX.textTexture(['STOP', 'BUS'], { w: 128, h: 360, bg: 'rgba(0,0,0,0)', fg: '#e2b42c', font: 'bold 80px Arial', key: 'busstopmark' }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }));
     lettering.rotation.x = -Math.PI / 2; lettering.rotation.z = Math.atan2(-dx, -dz); // text reads toward approaching driver
     const lp = P(st.t - 12, e.hw - 1.7); lettering.position.set(lp.x, 0.016, lp.z); group.add(lettering);
     // flag pole

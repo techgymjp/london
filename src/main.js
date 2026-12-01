@@ -30,7 +30,8 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 3000);
+// near plane 0.2 m: mobile GPUs may have a 16-bit depth buffer; a larger near value avoids z-fighting (flicker)
+const camera = new THREE.PerspectiveCamera(72, 1, 0.2, 2800);
 const hemi = new THREE.HemisphereLight(0xe6eef6, 0x5d584f, 1.55); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d8, 1.6); sun.position.set(-0.6, 1, 0.35); scene.add(sun);
 const skyMat = new THREE.MeshBasicMaterial({ map: TX.skyTexture(false), side: THREE.BackSide, fog: false, depthWrite: false });

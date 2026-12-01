@@ -161,8 +161,8 @@ export class Bus {
     const fw = new THREE.Mesh(new THREE.ShapeGeometry(front, 6), L({ color: this.type === 'modern' ? 0x2a2d31 : (I.panel === 'wood' ? 0x5a361c : I.panel), side: THREE.DoubleSide }));
     fw.position.z = zF; g.add(fw);
     // ledge + grab rail across the front
-    const ledge = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, 0.32), ledgeMat); ledge.position.set(0, I.winB - 0.03, zF + 0.16); g.add(ledge);
-    const ledgeFront = new THREE.Mesh(new THREE.BoxGeometry(W, I.winB - I.floor, 0.04), panelMat); ledgeFront.position.set(0, (I.winB + I.floor) / 2, zF + 0.32); g.add(ledgeFront);
+    const ledge = new THREE.Mesh(new THREE.BoxGeometry(W - 0.03, 0.06, 0.32), ledgeMat); ledge.position.set(0, I.winB - 0.03, zF + 0.16); g.add(ledge);
+    const ledgeFront = new THREE.Mesh(new THREE.BoxGeometry(W - 0.03, I.winB - 0.07 - I.floor, 0.04), panelMat); ledgeFront.position.set(0, (I.winB - 0.07 + I.floor) / 2, zF + 0.34); g.add(ledgeFront);
     const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, W - 0.1, 10), railMat); rail.rotation.z = Math.PI / 2; rail.position.set(0, I.winB + 0.17, zF + 0.42); g.add(rail);
     for (const x of [-hw + 0.25, -0.05, hw - 0.25]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.2, 6), railMat); b.position.set(x, I.winB + 0.07, zF + 0.38); b.rotation.x = 0.5; g.add(b); }
     // side walls with window strip
@@ -208,11 +208,11 @@ export class Bus {
       const z0 = zF + 0.95 + pitchS * 2 - 0.3, z1 = zF + 0.95 + pitchS * 3 + 0.3;
       const sr = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, z1 - z0, 8), railMat); sr.rotation.x = Math.PI / 2; sr.position.set(hw - 0.95, I.floor + 0.95, (z0 + z1) / 2); g.add(sr);
       for (const z of [z0, z1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, I.ceil - I.floor, 8), railMat); p.position.set(hw - 0.95, (I.ceil + I.floor) / 2, z); g.add(p); }
-      const hole = new THREE.Mesh(new THREE.PlaneGeometry(0.9, z1 - z0), L({ color: 0x1a1a1a })); hole.rotation.x = -Math.PI / 2; hole.position.set(hw - 0.48, I.floor + 0.005, (z0 + z1) / 2); g.add(hole);
+      const hole = new THREE.Mesh(new THREE.PlaneGeometry(0.9, z1 - z0), L({ color: 0x1a1a1a })); hole.rotation.x = -Math.PI / 2; hole.position.set(hw - 0.48, I.floor + 0.02, (z0 + z1) / 2); g.add(hole);
       this.stairTop = { x: hw - 0.5, z: (z0 + z1) / 2 };
     } else {
       this.stairTop = { x: hw - 0.5, z: zB - 0.8 };
-      const hole = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.3), L({ color: 0x1a1a1a })); hole.rotation.x = -Math.PI / 2; hole.position.set(hw - 0.48, I.floor + 0.005, zB - 0.8); g.add(hole);
+      const hole = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.3), L({ color: 0x1a1a1a })); hole.rotation.x = -Math.PI / 2; hole.position.set(hw - 0.48, I.floor + 0.02, zB - 0.8); g.add(hole);
     }
     // vertical poles in aisle
     for (let z = zF + 1.8; z < zB - 1; z += 2.4) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, I.ceil - I.floor, 8), railMat); p.position.set(0.32, (I.ceil + I.floor) / 2, z); g.add(p); }
