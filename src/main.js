@@ -7,6 +7,7 @@ import * as TX from './textures.js';
 import * as V from './vehicles.js';
 import { BUS_SPECS } from './bus.js';
 import { Music } from './music.js';
+import { t, tr, lang, setLang, applyStatic, onLang } from './i18n.js';
 
 // ---------- save data ----------
 const SAVE_KEY = 'londonTopDeck.v1';
@@ -50,10 +51,10 @@ const music = new Music();
 // render all music before the game can start
 {
   const btn = document.getElementById('btn-start'); const label = btn.textContent;
-  btn.disabled = true; btn.textContent = 'サウンド準備中… 0%';
-  music.load((p) => { btn.textContent = `サウンド準備中… ${Math.round(p * 100)}%`; })
+  btn.disabled = true; btn.textContent = t('title.loading', { p: 0 });
+  music.load((p) => { btn.textContent = t('title.loading', { p: Math.round(p * 100) }); })
     .catch((e) => console.warn('music failed', e))
-    .finally(() => { btn.disabled = false; btn.textContent = label; });
+    .finally(() => { btn.disabled = false; btn.textContent = t('title.start'); });
 }
 function startAudio() { audio.start(); if (audio.ctx && !music.ctx) music.attach(audio.ctx, audio.master); }
 const hud = new Hud(document.getElementById('hud'));
@@ -73,7 +74,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyH') audio.horn();
   if (e.code === 'KeyC') { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; }
   if (e.code === 'KeyB') { music.enabled = !(music.enabled ?? true); music.setEnabled(music.enabled); hud.toast(music.enabled ? 'BGM ON' : 'BGM OFF'); }
-  if (e.code === 'KeyM') { audio.setMuted(!audio.muted); hud.toast(audio.muted ? '消音' : 'サウンドON'); }
+  if (e.code === 'KeyM') { audio.setMuted(!audio.muted); hud.toast(audio.muted ? t('msg.mute') : t('msg.sound')); }
   if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
@@ -126,14 +127,14 @@ function renderStages() {
   STAGES.forEach((s, i) => {
     const unlocked = stageUnlocked(i), stars = save.stars[s.id] || 0;
     const el = document.createElement('button'); el.className = 'stage-card' + (unlocked ? '' : ' locked');
-    el.innerHTML = `<div class="sc-no">STAGE ${s.no}</div><div class="sc-route">${s.routeNo}</div><div class="sc-name">${s.name}</div><div class="sc-sub">${s.subtitle}</div>
-      <div class="sc-stars">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></div>${save.best[s.id] ? `<div class="sc-best">BEST ${save.best[s.id]}</div>` : ''}${unlocked ? '' : '<div class="sc-lock">🔒 前のステージをクリア</div>'}`;
+    el.innerHTML = `<div class="sc-no">STAGE ${s.no}</div><div class="sc-route">${s.routeNo}</div><div class="sc-name">${tr(s, 'name')}</div><div class="sc-sub">${tr(s, 'subtitle')}</div>
+      <div class="sc-stars">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></div>${save.best[s.id] ? `<div class="sc-best">BEST ${save.best[s.id]}</div>` : ''}${unlocked ? '' : `<div class="sc-lock">${t('stages.locked')}</div>`}`;
     if (unlocked) el.onclick = () => startStage(s);
     list.appendChild(el);
   });
   $('total-stars').textContent = totalStars();
   const b = BUSES.find(b => b.id === save.bus) || BUSES[0];
-  $('cur-bus').textContent = b.name;
+  $('cur-bus').textContent = tr(b, 'name');
 }
 // garage with a 3D turntable
 let garage = null;
@@ -152,7 +153,7 @@ function openGarage() {
     const ok = busUnlocked(b);
     const el = document.createElement('button'); el.className = 'bus-card' + (ok ? '' : ' locked') + (b.id === save.bus ? ' sel' : '');
     const sp = BUS_SPECS[b.type];
-    el.innerHTML = `<div class="bc-name">${b.name}</div><div class="bc-desc">${b.desc}</div><div class="bc-spec">全長 ${sp.length}m ・ 定員 ${sp.capacity} ・ 最高 ${Math.round(sp.maxSpeed * 2.237)}mph</div>${ok ? '' : `<div class="bc-lock">🔒 ${b.unlock.text}</div>`}`;
+    el.innerHTML = `<div class="bc-name">${tr(b, 'name')}</div><div class="bc-desc">${tr(b, 'desc')}</div><div class="bc-spec">${t('garage.spec', { len: sp.length, cap: sp.capacity, mph: Math.round(sp.maxSpeed * 2.237) })}</div>${ok ? '' : `<div class="bc-lock">🔒 ${tr(b.unlock, 'text')}</div>`}`;
     el.onclick = () => { garage.sel = b.id; if (ok) { save.bus = b.id; persist(); } openGarage(); };
     list.appendChild(el);
   }
@@ -163,7 +164,7 @@ function showGarageModel(id) {
   if (garage.model) garage.sc.remove(garage.model);
   garage.model = V.createBusModel(b.type, b.livery, { route: '11', destination: 'TRAFALGAR SQ' });
   garage.sc.add(garage.model);
-  $('garage-name').textContent = b.name + (busUnlocked(b) ? '' : '（未獲得）');
+  $('garage-name').textContent = tr(b, 'name') + (busUnlocked(b) ? '' : t('garage.notOwned'));
 }
 function garageLoop() {
   if (state === 'garage' && garage) {
@@ -190,19 +191,19 @@ async function openGallery() {
   const list = $('gallery-list'); list.innerHTML = '';
   LANDMARK_INFO.forEach((l, i) => {
     const el = document.createElement('button'); el.className = 'lm-card' + (i === gallery.sel ? ' sel' : '');
-    el.innerHTML = `<div class="bc-name">${i + 1}. ${l.jp}</div><div class="lm-en">${l.en}</div><div class="lm-st">ステージ ${l.stages.join('・')}</div>`;
+    el.innerHTML = `<div class="bc-name">${i + 1}. ${lang === 'en' ? l.en : l.jp}</div>${lang === 'en' ? '' : `<div class="lm-en">${l.en}</div>`}<div class="lm-st">${t('gallery.stage', { s: l.stages.join(' · ') })}</div>`;
     el.onclick = () => { gallery.sel = i; openGallery(); };
     list.appendChild(el);
   });
   const info = LANDMARK_INFO[gallery.sel];
-  $('gallery-name').textContent = info.jp; $('gallery-desc').textContent = info.desc;
+  $('gallery-name').textContent = lang === 'en' ? info.en : info.jp; $('gallery-desc').textContent = tr(info, 'desc');
   if (gallery.model) { gallery.sc.remove(gallery.model); gallery.model = null; }
   try {
     gallery.mods[info.mod] = gallery.mods[info.mod] || await import(`./${info.mod}.js`);
     const m = gallery.mods[info.mod][info.fn](...(info.args || []));
     const box = new THREE.Box3().setFromObject(m); const size = box.getSize(new THREE.Vector3()); box.getCenter(gallery.target);
     gallery.dist = Math.max(size.x * 0.9, size.y * 1.6, size.z * 0.9) + 8; gallery.model = m; gallery.sc.add(m);
-  } catch (e) { $('gallery-desc').textContent = info.desc + '（読み込みに失敗しました）'; }
+  } catch (e) { $('gallery-desc').textContent = tr(info, 'desc') + t('gallery.fail'); }
 }
 function galleryLoop(dt) {
   const G = gallery; if (!G) return;
@@ -218,8 +219,8 @@ function galleryLoop(dt) {
 async function startStage(stage) {
   startAudio();
   show('loading-screen'); state = 'loading';
-  $('loading-title').textContent = `STAGE ${stage.no}  ${stage.name}`;
-  $('loading-sub').textContent = stage.subtitle;
+  $('loading-title').textContent = `STAGE ${stage.no}  ${tr(stage, 'name')}`;
+  $('loading-sub').textContent = tr(stage, 'subtitle');
   await new Promise(r => setTimeout(r, 30));
   if (game) { game.dispose(); game = null; }
   const busDef = BUSES.find(b => b.id === save.bus && busUnlocked(b)) || BUSES[0];
@@ -228,17 +229,17 @@ async function startStage(stage) {
   await g.init(stage.events.rain >= 1 ? true : forced === '1' ? true : undefined);
   game = g;
   setWeather(game.rain);
-  game.onFinish = (res) => setTimeout(() => showResults(stage, res), 1500);
+  game.onFinish = (res) => { wantShot = true; setTimeout(() => showResults(stage, res), 1500); };
   // briefing
-  $('brief-title').textContent = `STAGE ${stage.no} ・ ルート ${stage.routeNo}  ${stage.name}`;
-  $('brief-sub').textContent = stage.subtitle;
-  $('brief-stops').innerHTML = game.stops.map((s, i) => `<li><b>${s.name}</b> ${s.jp}${s.terminus ? '（終点）' : ''}</li>`).join('');
-  $('brief-bus').textContent = busDef.name;
-  $('brief-weather').textContent = game.rain ? '雨' : '曇り時々晴れ';
+  $('brief-title').textContent = t('brief.title', { no: stage.no, route: stage.routeNo, name: tr(stage, 'name') });
+  $('brief-sub').textContent = tr(stage, 'subtitle');
+  $('brief-stops').innerHTML = game.stops.map((s, i) => `<li><b>${s.name}</b> ${lang === 'en' ? '' : s.jp}${s.terminus ? t('terminus') : ''}</li>`).join('');
+  $('brief-bus').textContent = tr(busDef, 'name');
+  $('brief-weather').textContent = game.rain ? t('weather.rain') : t('weather.fair');
   show('brief-screen'); state = 'brief';
   renderer.compile(scene, camera);
 }
-function beginDriving() { music.play('drive', { volume: 0.55 }); if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; } show('hud-screen'); state = 'play'; paused = false; hud.toast('Spaceでドア開閉 ・ 矢印キーで運転', 'info'); }
+function beginDriving() { music.play('drive', { volume: 0.55 }); if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; } show('hud-screen'); state = 'play'; paused = false; hud.toast(t('msg.start'), 'info'); }
 function togglePause() {
   if (state !== 'play') return; paused = !paused;
   $('pause-screen').classList.toggle('hidden', !paused);
@@ -252,17 +253,42 @@ function showResults(stage, res) {
   save.best[stage.id] = Math.max(save.best[stage.id] || 0, res.score);
   persist();
   const newBuses = BUSES.filter(b => busUnlocked(b) && !unlockedBefore.includes(b.id));
-  $('res-title').textContent = `STAGE ${stage.no} クリア！`;
+  $('res-title').textContent = t('res.clear', { no: stage.no });
   $('res-stars').innerHTML = '★'.repeat(res.stars) + `<span>${'★'.repeat(3 - res.stars)}</span>`;
   $('res-score').textContent = res.score;
   $('res-missions').innerHTML = res.missions.map(m => `<li class="${m.ok ? 'ok' : ''}">${m.ok ? '★' : '☆'} ${m.text}</li>`).join('');
-  $('res-detail').innerHTML = `運行時間 ${Math.floor(res.time / 60)}分${Math.round(res.time % 60)}秒 ・ 満足度ボーナス +${res.bonus}<br>信号無視 ${res.violations.red} ・ 衝突 ${res.violations.crash} ・ 人身 ${res.violations.ped}`;
-  $('res-unlock').innerHTML = newBuses.map(b => `<div class="unlock">🚌 新しいバスを獲得！ <b>${b.name}</b></div>`).join('') + (STAGES[stage.no] && prevStars === 0 && res.stars > 0 ? `<div class="unlock">🗺 STAGE ${stage.no + 1}「${STAGES[stage.no].name}」が解放されました</div>` : '');
+  $('res-detail').innerHTML = t('res.detail', { m: Math.floor(res.time / 60), s: Math.round(res.time % 60), b: res.bonus, red: res.violations.red, crash: res.violations.crash, ped: res.violations.ped });
+  $('res-unlock').innerHTML = newBuses.map(b => `<div class="unlock">${t('res.newBus', { name: tr(b, 'name') })}</div>`).join('') + (STAGES[stage.no] && prevStars === 0 && res.stars > 0 ? `<div class="unlock">${t('res.newStage', { no: stage.no + 1, name: tr(STAGES[stage.no], 'name') })}</div>` : '');
+  setupShare(stage, res);
   $('res-next').classList.toggle('hidden', !STAGES[stage.no] || !stageUnlocked(stage.no));
   $('res-next').onclick = () => startStage(STAGES[stage.no]);
   $('res-retry').onclick = () => startStage(stage);
   show('result-screen');
 }
+
+// ---------- share ----------
+let shotBlob = null, wantShot = false;
+function shareUrl() { return location.origin + location.pathname; }
+function setupShare(stage, res) {
+  const text = t('share.text', { no: stage.no, name: tr(stage, 'name'), stars: '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars), score: res.score });
+  const url = shareUrl();
+  $('share-native').onclick = async () => {
+    const data = { title: 'London Top Deck', text, url };
+    try {
+      if (shotBlob) { const f = new File([shotBlob], 'london-top-deck.jpg', { type: 'image/jpeg' }); if (navigator.canShare?.({ files: [f] })) data.files = [f]; }
+      if (navigator.share) await navigator.share(data); else { window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank', 'noopener'); }
+    } catch (e) { /* cancelled */ }
+  };
+  $('share-x').onclick = () => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank', 'noopener');
+  $('share-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(text + ' ' + url); } catch { const ta = document.createElement('textarea'); ta.value = text + ' ' + url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    const sp = $('share-copy').querySelector('span'); sp.textContent = t('share.copied'); setTimeout(() => sp.textContent = t('share.copy'), 1800);
+  };
+}
+// ---------- language ----------
+$('btn-lang').onclick = () => setLang(lang === 'ja' ? 'en' : 'ja');
+onLang(() => { if (!document.getElementById('btn-start').disabled) $('btn-start').textContent = t('title.start'); if (!$('stage-screen').classList.contains('hidden')) renderStages(); if (state === 'garage') openGarage(); if (state === 'gallery') openGallery(); game?.updateDisplay?.(); });
+document.documentElement.lang = lang; applyStatic();
 
 $('btn-start').onclick = () => { startAudio(); music.play('menu'); renderStages(); show('stage-screen'); state = 'menu'; };
 $('btn-garage').onclick = () => { state = 'garage'; openGarage(); };
@@ -311,6 +337,7 @@ function frame(now) {
     rainGeo.attributes.position.needsUpdate = true;
   }
   renderer.render(scene, camera);
+  if (wantShot) { wantShot = false; shotBlob = null; try { canvas.toBlob((b) => { shotBlob = b; }, 'image/jpeg', 0.85); } catch { } }
 }
 requestAnimationFrame(frame);
 show('title-screen');

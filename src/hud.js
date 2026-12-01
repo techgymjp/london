@@ -1,3 +1,4 @@
+import { t, tr } from './i18n.js';
 // DOM heads-up display + minimap.
 export class Hud {
   constructor(root) {
@@ -5,27 +6,27 @@ export class Hud {
     root.innerHTML = `
     <div class="hud-tl">
       <div class="route-badge"><span id="h-route">11</span></div>
-      <div class="nextstop"><div class="lbl">次の停留所 NEXT STOP</div><div id="h-stop" class="stopname"></div><div id="h-stopjp" class="stopjp"></div>
-        <div class="stopmeta"><span id="h-stopdist"></span><span id="h-waiting"></span></div><div id="h-bell" class="bell">● STOPPING 次止まります</div></div>
+      <div class="nextstop"><div class="lbl" data-i18n="hud.next">NEXT STOP</div><div id="h-stop" class="stopname"></div><div id="h-stopjp" class="stopjp"></div>
+        <div class="stopmeta"><span id="h-stopdist"></span><span id="h-waiting"></span></div><div id="h-bell" class="bell" data-i18n="hud.stopping">● BUS STOPPING</div></div>
     </div>
     <div class="hud-tc"><div id="h-nav" class="nav"><div id="h-navicon" class="navicon"></div><div><div id="h-navtext" class="navtext"></div><div id="h-navsub" class="navsub"></div></div><div id="h-navdist" class="navdist"></div></div>
       <div id="h-signal" class="signal"></div></div>
     <div class="hud-tr">
       <div class="score"><span class="lbl">SCORE</span><span id="h-score">0</span></div>
-      <div class="row"><span class="lbl">時刻表</span><span id="h-time"></span></div>
-      <div class="row"><span class="lbl">乗客</span><span id="h-pax"></span></div>
-      <div class="row"><span class="lbl">満足度</span><div class="bar"><div id="h-sat"></div></div></div>
+      <div class="row"><span class="lbl" data-i18n="hud.timetable"></span><span id="h-time"></span></div>
+      <div class="row"><span class="lbl" data-i18n="hud.pax"></span><span id="h-pax"></span></div>
+      <div class="row"><span class="lbl" data-i18n="hud.sat"></span><div class="bar"><div id="h-sat"></div></div></div>
     </div>
     <div class="hud-bl">
       <div class="speedo"><div id="h-speed">0</div><div class="unit">mph</div><div id="h-gear" class="gear">D</div></div>
       <div class="limit">20</div>
-      <div id="h-door" class="door">ドア 閉</div>
+      <div id="h-door" class="door"></div>
     </div>
     <canvas id="h-map" class="minimap" width="220" height="220"></canvas>
     <div id="h-dock" class="dock hidden">
-      <div class="dock-title">停車位置</div>
+      <div class="dock-title" data-i18n="hud.dock"></div>
       <div class="dock-bar"><div class="dock-zone"></div><div class="dock-target"></div><div id="h-dockpos" class="dock-pos"></div></div>
-      <div class="dock-row"><span>前後 <b id="h-dockalong"></b></span><span>縁石まで <b id="h-dockgap"></b></span></div>
+      <div class="dock-row"><span><span data-i18n="hud.dockAlong"></span> <b id="h-dockalong"></b></span><span><span data-i18n="hud.dockGap"></span> <b id="h-dockgap"></b></span></div>
     </div>
     <div id="h-toasts" class="toasts"></div>
     <div id="h-stopres" class="stopres hidden"></div>`;
@@ -39,7 +40,7 @@ export class Hud {
   }
   stopResult(r) {
     const el = this.$('h-stopres');
-    el.innerHTML = `<div class="rank r-${r.rank.replace('!', '')}">${r.rank}</div><div class="pts">+${r.total}</div><div class="det">位置ズレ ${r.along >= 0 ? '+' : ''}${r.along.toFixed(2)}m ・ 縁石 ${r.gap.toFixed(2)}m</div><div class="det">${r.timing}</div>`;
+    el.innerHTML = `<div class="rank r-${r.rank.replace('!', '')}">${r.rank}</div><div class="pts">+${r.total}</div><div class="det">${t('hud.stopRes', { a: (r.along >= 0 ? '+' : '') + r.along.toFixed(2), g: r.gap.toFixed(2) })}</div><div class="det">${r.timing}</div>`;
     el.classList.remove('hidden'); clearTimeout(this._sr); this._sr = setTimeout(() => el.classList.add('hidden'), 3500);
   }
   update(g) {
@@ -47,10 +48,10 @@ export class Hud {
     $('h-route').textContent = st.routeNo;
     const s = g.stops[g.nextStop];
     if (s) {
-      $('h-stop').textContent = s.name; $('h-stopjp').textContent = s.jp + (s.terminus ? '（終点）' : '');
+      $('h-stop').textContent = s.name; $('h-stopjp').textContent = (document.documentElement.lang === 'en' ? '' : s.jp) + (s.terminus ? t('terminus') : '');
       const dist = s.geom ? Math.max(0, -s.geom.along) : null;
-      $('h-stopdist').textContent = dist !== null ? (dist > 1 ? `あと ${Math.round(dist)} m` : '到着') : '';
-      $('h-waiting').textContent = s.waitingCount > 0 ? `待ち ${s.waitingCount}人` : (s.terminus ? '' : '待ちなし');
+      $('h-stopdist').textContent = dist !== null ? (dist > 1 ? t('hud.dist', { d: Math.round(dist) }) : t('hud.arrived')) : '';
+      $('h-waiting').textContent = s.waitingCount > 0 ? t('hud.waiting', { n: s.waitingCount }) : (s.terminus ? '' : t('hud.noone'));
       const late = g.time - s.due;
       $('h-time').innerHTML = `${fmt(g.time)} <small class="${late > 30 ? 'late' : late < -30 ? 'early' : 'ok'}">${late >= 0 ? '+' : '-'}${fmt(Math.abs(late))}</small>`;
     }
@@ -61,7 +62,7 @@ export class Hud {
     const mph = Math.abs(b.v) * 2.23694;
     $('h-speed').textContent = Math.round(mph); $('h-speed').className = mph > 23 ? 'over' : '';
     $('h-gear').textContent = b.reverse ? 'R' : 'D'; $('h-gear').className = 'gear' + (b.reverse ? ' rev' : '');
-    const door = { closed: 'ドア 閉', boarding: 'ドア 開・乗降中', done: 'ドア 開・Spaceで閉' }[g.door];
+    const door = t({ closed: 'hud.doorClosed', boarding: 'hud.doorBoarding', done: 'hud.doorDone' }[g.door]);
     $('h-door').textContent = door; $('h-door').className = 'door' + (g.door !== 'closed' ? ' open' : '');
     // nav
     const n = g.nav;

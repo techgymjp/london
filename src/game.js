@@ -6,6 +6,7 @@ import { Traffic, obbOverlap } from './traffic.js';
 import { Bus } from './bus.js';
 import * as V from './vehicles.js';
 import { WALK_RATE, randomLook } from './people.js';
+import { t, tr } from './i18n.js';
 
 const MPH = 2.23694;
 export const LIMIT_MPH = 20;
@@ -25,7 +26,7 @@ export class Game {
     this.bus = new Bus(this.busDef.type, this.busDef.livery);
     this.scene.add(this.bus.group);
     this.traffic = new Traffic(this.net, this.scene, this.city, st, { cars: st.no >= 4 ? 34 : 28 });
-    this.traffic.onEvent = (k) => { if (k === 'taxi') { this.toast('タクシーの割り込み！ブレーキ！', 'warn'); this.audio.horn(0.3); } };
+    this.traffic.onEvent = (k) => { if (k === 'taxi') { this.toast(t('msg.taxi'), 'warn'); this.audio.horn(0.3); } };
     // route legs
     this.legs = [];
     for (let i = 0; i < st.route.length - 1; i++) {
@@ -145,12 +146,12 @@ export class Game {
     if (this.finished) return;
     this.time += dt;
     const b = this.bus;
-    if (inp.reverseToggle) { if (Math.abs(b.v) < 0.2) { b.reverse = !b.reverse; this.toast(b.reverse ? 'リバース（R）' : 'ドライブ（D）'); } else this.toast('停止してから切り替えてください'); }
+    if (inp.reverseToggle) { if (Math.abs(b.v) < 0.2) { b.reverse = !b.reverse; this.toast(b.reverse ? t('msg.rev') : t('msg.drive')); } else this.toast(t('msg.stopFirst')); }
     const before = b.saveState();
     b.grip = this.rain ? 0.72 : 1;
     b.update(dt, inp, this.door !== 'closed');
-    if (b.gearEvent === 'R') this.toast('バック（R）に入りました。↓でバック、止まってから↑で前進', 'info');
-    if (b.gearEvent === 'D') this.toast('ドライブ（D）', 'info');
+    if (b.gearEvent === 'R') this.toast(t('msg.revAuto'), 'info');
+    if (b.gearEvent === 'D') this.toast(t('msg.drive'), 'info');
     const c = b.centre();
     Object.assign(b.obb, { x: c.x, z: c.z, yaw: b.yaw, v: Math.abs(b.v) });
     this.collisions(dt, before);
@@ -165,7 +166,7 @@ export class Game {
     this.runEvents(dt);
     // speed
     const mph = Math.abs(b.v) * MPH;
-    if (mph > LIMIT_MPH + 3) { this.speedWarn += dt; if (this.speedWarn > 2) { this.score -= dt * 3; if (!this.cool.speed || this.cool.speed < this.time) { this.toast('速度超過！ロンドン中心部は20mph制限', 'warn'); this.cool.speed = this.time + 8; } } }
+    if (mph > LIMIT_MPH + 3) { this.speedWarn += dt; if (this.speedWarn > 2) { this.score -= dt * 3; if (!this.cool.speed || this.cool.speed < this.time) { this.toast(t('msg.speed'), 'warn'); this.cool.speed = this.time + 8; } } }
     else this.speedWarn = 0;
     this.audio.engine(Math.abs(b.v) / b.spec.maxSpeed, inp.throttle && this.door === 'closed', this.rain);
   }
@@ -189,7 +190,7 @@ export class Game {
     for (const s of this.traffic.parked) { if (Math.abs(s.x - obb.x) > 15 || Math.abs(s.z - obb.z) > 15) continue; if (obbOverlap(obb, s)) { hitStatic = s; break; } }
     if (blocked || hitStatic) {
       this.stuckT = (this.stuckT || 0) + dt;
-      if (this.stuckT > 1.2 && (!this.cool.stuck || this.cool.stuck < this.time)) { this.toast(b.reverse ? '↓でバックして離れましょう' : '動けない時は ↓ を長押しでバック（またはRキー）', 'warn'); this.cool.stuck = this.time + 5; }
+      if (this.stuckT > 1.2 && (!this.cool.stuck || this.cool.stuck < this.time)) { this.toast(b.reverse ? t('msg.stuckRev') : t('msg.stuck'), 'warn'); this.cool.stuck = this.time + 5; }
       // if the previous pose was already touching (e.g. after a reset), let the bus move away instead of freezing it
       const cur = b.saveState(); b.restore(before);
       const prevBad = b.perimeter().some(p => net.classify(p.x, p.z) === 2);
@@ -198,8 +199,8 @@ export class Game {
       b.sway.bump = Math.min(1, 0.3 + sp * 0.12);
       if (sp > 0.5) {
         this.audio.thump(Math.min(1, sp / 8));
-        const what = hitStatic ? ({ works: '工事現場', parked: '駐車車両', island: '中央分離帯', pole: '街灯・ポール', wall: '建物', prop: '電話ボックス/ポスト' }[hitStatic.kind] || '障害物') : '建物・壁';
-        if (this.penalty('static', `${what}に衝突！`, Math.round(20 + sp * 6), 8 + sp)) this.violations.crash++;
+        const what = hitStatic ? t({ works: 'obj.works', parked: 'obj.parked', island: 'obj.island', pole: 'obj.pole', wall: 'obj.wall', prop: 'obj.prop' }[hitStatic.kind] || 'obj.other') : t('obj.building');
+        if (this.penalty('static', t('msg.hit', { what }), Math.round(20 + sp * 6), 8 + sp)) this.violations.crash++;
       }
       return;
     }
@@ -209,9 +210,9 @@ export class Game {
     else if (kerb && Math.abs(b.v) > 0.3) {
       const isRearWheel = kerb.tag === 'wheel-rl' || kerb.tag === 'wheel-rr';
       b.sway.bump = Math.max(b.sway.bump, 0.5); b.v *= 0.985;
-      if (isRearWheel) { if (this.penalty('kerb', '後輪が縁石に乗り上げた！（内輪差に注意）', 15, 4)) this.audio.thump(0.5); }
-      else if (kerb.tag === 'island') { if (this.penalty('kerb', '分離帯の縁石に乗り上げた！（車体前部の振り出しに注意）', 10, 3)) this.audio.thump(0.4); }
-      else if (this.penalty('kerb', '縁石に接触！', 10, 3)) this.audio.thump(0.4);
+      if (isRearWheel) { if (this.penalty('kerb', t('msg.rearKerb'), 15, 4)) this.audio.thump(0.5); }
+      else if (kerb.tag === 'island') { if (this.penalty('kerb', t('msg.islandKerb'), 10, 3)) this.audio.thump(0.4); }
+      else if (this.penalty('kerb', t('msg.kerb'), 10, 3)) this.audio.thump(0.4);
     }
     // vehicles & people
     const cur = b.saveState(); b.restore(before); const bc = b.centre(); b.restore(cur);
@@ -223,31 +224,31 @@ export class Game {
         b.restore(before); b.v = 0; b.sway.bump = Math.min(1, 0.3 + sp * 0.15);
         if (sp < 0.6) return; // nudged at walking pace: just stop
         this.audio.thump(Math.min(1, sp / 6)); o.v = 0;
-        if (o.kind === 'ped') { if (this.penalty('ped', '歩行者と接触！！ 重大事故', 200, 30, 4)) this.violations.ped++; o.lat += o.dir * 2; }
-        else if (o.kind === 'cyclist') { if (this.penalty('cyc', '自転車と接触！！', 150, 25, 4)) this.violations.ped++; }
-        else if (this.penalty('car', '車と衝突！', 60, 15, 3)) this.violations.crash++;
+        if (o.kind === 'ped') { if (this.penalty('ped', t('msg.ped'), 200, 30, 4)) this.violations.ped++; o.lat += o.dir * 2; }
+        else if (o.kind === 'cyclist') { if (this.penalty('cyc', t('msg.cyc'), 150, 25, 4)) this.violations.ped++; }
+        else if (this.penalty('car', t('msg.car'), 60, 15, 3)) this.violations.crash++;
         return;
       }
       // passing a cyclist too closely
       if (o.kind === 'cyclist') {
         const fx = b.fx, fz = b.fz; const rx = o.x - obb.x, rz = o.z - obb.z;
         const along = rx * fx + rz * fz, lat = Math.abs(rx * fz - rz * fx);
-        if (Math.abs(along) < b.spec.length / 2 && lat - b.spec.width / 2 - o.hw < 0.9 && Math.abs(b.v) > 2) this.penalty('cycclose', '自転車に近すぎる！1.5m空けて追い越そう', 20, 6, 4);
+        if (Math.abs(along) < b.spec.length / 2 && lat - b.spec.width / 2 - o.hw < 0.9 && Math.abs(b.v) > 2) this.penalty('cycclose', t('msg.cycClose'), 20, 6, 4);
       }
     }
     // branches (top deck!)
-    for (const t of this.city.trees) {
-      if (t.park) continue;
-      const dx = t.x - obb.x, dz = t.z - obb.z; if (Math.abs(dx) > 12 || Math.abs(dz) > 12) continue;
+    for (const tree of this.city.trees) {
+      if (tree.park) continue;
+      const dx = tree.x - obb.x, dz = tree.z - obb.z; if (Math.abs(dx) > 12 || Math.abs(dz) > 12) continue;
       // distance from tree to the bus box
       const cs = Math.cos(b.yaw), sn = Math.sin(b.yaw);
       const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs;
       const ex = Math.max(0, Math.abs(lx) - b.spec.width / 2), ez = Math.max(0, Math.abs(lz) - b.spec.length / 2);
       const dist = Math.hypot(ex, ez);
-      if (dist < 1.75 * t.s && Math.abs(b.v) > 1 && (t.hit || 0) < this.time) {
-        t.hit = this.time + 3;
+      if (dist < 1.75 * tree.s && Math.abs(b.v) > 1 && (tree.hit || 0) < this.time) {
+        tree.hit = this.time + 3;
         b.branchHit(lx < 0 ? -1 : 1); this.audio.branch();
-        this.penalty('branch', 'ガサッ！街路樹の枝が2階席を直撃', 8, 3, 1);
+        this.penalty('branch', t('msg.branch'), 8, 3, 1);
       }
     }
     // keep a safe pose for reset
@@ -265,10 +266,10 @@ export class Game {
     if (this.leg > 0) { const p = this.legs[this.leg - 1]; const q = loc(p); if (Math.abs(f.x - L.a.x) <= L.a.N + 3 && Math.abs(f.z - L.a.z) <= L.a.N + 3) on = true; }
     if (!on) {
       this.offRoute += dt;
-      if (this.offRoute > 0.2 && (!this.cool.off || this.cool.off < this.time)) { this.toast('ルートを外れています！ナビの矢印に従ってください', 'warn'); this.cool.off = this.time + 4; }
+      if (this.offRoute > 0.2 && (!this.cool.off || this.cool.off < this.time)) { this.toast(t('msg.offRoute'), 'warn'); this.cool.off = this.time + 4; }
       if (this.offRoute > 5) {
         b.restore(this.safePose); b.v = 0; this.offRoute = 0; this.score -= 30;
-        this.toast('ルートに戻しました  -30', 'bad');
+        this.toast(t('msg.reset'), 'bad');
       }
     } else this.offRoute = 0;
     // roundabout direction check
@@ -279,7 +280,7 @@ export class Game {
         const a = Math.atan2(c.z - n.z, c.x - n.x);
         if (this.ringAngle !== null) {
           let d = a - this.ringAngle; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
-          if (d < -0.02 && b.v > 1) this.penalty('wrongway', '逆走！ラウンドアバウトは時計回り', 40, 10, 4);
+          if (d < -0.02 && b.v > 1) this.penalty('wrongway', t('msg.wrongWay'), 40, 10, 4);
         }
         this.ringAngle = a;
       } else this.ringAngle = null;
@@ -290,7 +291,7 @@ export class Game {
   navInfo(cur) {
     const L = this.legs[this.leg], next = this.legs[this.leg + 1];
     const dist = Math.max(0, L.len - cur.t - (L.b.N || 0));
-    if (!next) return { kind: 'end', dist, text: '終点まで道なり' };
+    if (!next) return { kind: 'end', dist, text: t('nav.end') };
     const n = L.b;
     if (n.type === 'r') {
       const phi = Math.atan2(-L.dz, -L.dx); // incoming arm angle
@@ -299,12 +300,12 @@ export class Game {
       const norm = (x) => { while (x <= 1e-6) x += Math.PI * 2; while (x > Math.PI * 2 + 1e-6) x -= Math.PI * 2; return x; };
       const target = norm(psi - phi);
       const exitNo = arms.map(a => norm(a - phi)).filter(x => x <= target + 1e-3 && x > 1e-3).length;
-      return { kind: 'round', exit: exitNo, dist, text: `ラウンドアバウト ${exitNo}番目の出口`, sub: '右から来る車が優先・時計回り' };
+      return { kind: 'round', exit: exitNo, dist, text: t('nav.round', { n: exitNo }), sub: t('nav.roundSub') };
     }
     const cross = L.dx * next.dz - L.dz * next.dx;
-    if (Math.abs(cross) < 0.1) return { kind: 'straight', dist, text: '直進' };
+    if (Math.abs(cross) < 0.1) return { kind: 'straight', dist, text: t('nav.straight') };
     // cross > 0 => turning clockwise on map => right turn
-    return cross > 0 ? { kind: 'right', dist, text: '右折', sub: '対向車に注意' } : { kind: 'left', dist, text: '左折', sub: '内輪差に注意・大回りで' };
+    return cross > 0 ? { kind: 'right', dist, text: t('nav.right'), sub: t('nav.rightSub') } : { kind: 'left', dist, text: t('nav.left'), sub: t('nav.leftSub') };
   }
   signals() {
     const b = this.bus, f = b.frontPoint(), L = this.legs[this.leg], n = L.b;
@@ -313,7 +314,7 @@ export class Game {
     const s = this.net.signal(n, L.dx, L.dz, this.time);
     this.signalAhead = { state: s, dist: distIn - n.stopDist };
     if (this.prevDistIn !== null && this.prevDistIn > n.stopDist && distIn <= n.stopDist && b.v > 0.5 && s === 'red') {
-      if (this.penalty('red', '信号無視！赤信号です', 80, 12, 5)) this.violations.red++;
+      if (this.penalty('red', t('msg.red'), 80, 12, 5)) this.violations.red++;
     }
     this.prevDistIn = distIn;
   }
@@ -336,15 +337,15 @@ export class Game {
     this.dock = onLeg && g.along > -70 && g.along < 15 ? g : null;
     // stop request bell
     if (!this.bell && onLeg && g.along > -260 && this.pax.some(p => p.dest === this.nextStop)) {
-      this.bell = true; this.audio.bell(); this.toast('チン♪ 降車ボタンが押されました', 'info');
+      this.bell = true; this.audio.bell(); this.toast(t('msg.bell'), 'info');
       for (const p of this.pax) if (p.dest === this.nextStop && p.upper && p.state === 'seated') { p.state = 'leaving'; p.seat.taken = false; p.t = Math.random() * 2; }
       this.updateDisplay();
     }
     if (inp.door) {
       if (this.door === 'closed') {
-        if (!onLeg || g.along < -9 || g.along > 7) this.toast('バス停の位置ではありません', 'warn');
-        else if (Math.abs(b.v) > 0.15) this.toast('完全に停止してからドアを開けてください', 'warn');
-        else if (g.gap > 2.4) this.toast('縁石から離れすぎています。左に寄せてください', 'warn');
+        if (!onLeg || g.along < -9 || g.along > 7) this.toast(t('msg.notStop'), 'warn');
+        else if (Math.abs(b.v) > 0.15) this.toast(t('msg.stopFully'), 'warn');
+        else if (g.gap > 2.4) this.toast(t('msg.tooFar'), 'warn');
         else this.openDoors(s, g);
       } else if (this.door === 'done' || this.door === 'boarding') this.closeDoors(s);
     }
@@ -363,7 +364,7 @@ export class Game {
         } else if (this.pax.some(p => p.dest === this.nextStop)) { this.boardTimer = 0.3; }
         else if (s.waitingCount > 0) {
           if (this.pax.length + this.walkers.length >= b.spec.capacity) {
-            if (!s.leftBehind) { s.leftBehind = s.waitingCount; this.sat -= Math.min(10, s.waitingCount); this.toast(`満員です！ ${s.waitingCount}人が乗れませんでした`, 'warn'); }
+            if (!s.leftBehind) { s.leftBehind = s.waitingCount; this.sat -= Math.min(10, s.waitingCount); this.toast(t('msg.full', { n: s.waitingCount }), 'warn'); }
             if (!this.walkers.length) this.finishBoarding(s);
           } else if (this.walkers.length < 2) {
             // next person in the queue walks to the door
@@ -378,15 +379,15 @@ export class Game {
     if (this.door === 'done') {
       this.departTimer += dt;
       if (s.terminus) { this.finish(); return; }
-      if (this.departTimer > 15 && (!this.cool.dep || this.cool.dep < this.time)) { this.toast('早く発車しましょう（Spaceでドアを閉める）', 'warn'); this.cool.dep = this.time + 6; this.score -= 10; }
+      if (this.departTimer > 15 && (!this.cool.dep || this.cool.dep < this.time)) { this.toast(t('msg.hurry'), 'warn'); this.cool.dep = this.time + 6; this.score -= 10; }
     }
     // passed the stop without serving it
     if (this.door === 'closed' && onLeg && g.along > 14) {
       const needed = s.waitingCount > 0 || this.pax.some(p => p.dest === this.nextStop);
       if (needed) {
-        this.penalty('skip', `${s.name} を通過してしまった！`, 100, 15, 1);
+        this.penalty('skip', t('msg.skipped', { name: s.name }), 100, 15, 1);
         for (const p of this.pax) if (p.dest === this.nextStop) p.dest = Math.min(this.nextStop + 1, this.stops.length - 1);
-      } else this.toast(`${s.name}：乗降なしのため通過`, 'info');
+      } else this.toast(t('msg.passNo', { name: s.name }), 'info');
       this.advanceStop();
     }
     if (this.legs.findIndex(l => l.e === s.edge) < this.leg && this.door === 'closed' && !s.served) { // left the stop leg entirely
@@ -407,20 +408,20 @@ export class Game {
     this.score += total;
     const late = this.time - s.due;
     let tt;
-    if (Math.abs(late) <= 30) { this.score += 50; tt = '定刻 +50'; }
-    else if (late > 0) { const p = Math.min(60, Math.round((late - 30) * 0.5)); this.score -= p; tt = `${Math.round(late)}秒遅れ -${p}`; }
-    else { this.score -= 20; tt = `${Math.round(-late)}秒早着 -20`; }
+    if (Math.abs(late) <= 30) { this.score += 50; tt = t('msg.onTime'); }
+    else if (late > 0) { const p = Math.min(60, Math.round((late - 30) * 0.5)); this.score -= p; tt = t('msg.late', { s: Math.round(late), p }); }
+    else { this.score -= 20; tt = t('msg.early', { s: Math.round(-late) }); }
     if (g.gap > 1.2) { this.sat -= 5; }
     this.hud.stopResult({ rank, total, pct, along: g.along, gap: g.gap, timing: tt, name: s.name });
     this.updateDisplay(true);
   }
   finishBoarding(s) {
     this.door = 'done';
-    const msg = s.terminus ? '終点です。お疲れさまでした！' : `乗車${this.stopStats.on}人・降車${this.stopStats.off}人 — Spaceでドアを閉めて発車`;
+    const msg = s.terminus ? t('msg.terminus') : t('msg.boarded', { on: this.stopStats.on, off: this.stopStats.off });
     this.toast(msg, 'good');
   }
   closeDoors(s) {
-    if (this.door === 'boarding') { this.toast('まだ乗客が乗り降りしています', 'warn'); return; }
+    if (this.door === 'boarding') { this.toast(t('msg.stillBoarding'), 'warn'); return; }
     this.door = 'closed'; this.audio.doors(); s.served = true;
     this.advanceStop();
   }
@@ -455,7 +456,7 @@ export class Game {
         if (hard && p.stagger <= 0) { p.stagger = 1; this.staggered = true; }
       }
     }
-    if (this.staggered) { this.staggered = false; this.penalty('stagger', '2階の乗客がよろけた！立っている人がいる時は優しく', 10, 5, 2.5); }
+    if (this.staggered) { this.staggered = false; this.penalty('stagger', t('msg.stagger'), 10, 5, 2.5); }
     // people walking to / from the doors
     const door = this.bus.doorPos('entry');
     for (const w of [...this.walkers]) {
@@ -490,8 +491,8 @@ export class Game {
   dropPerson(p) { if (p.person) { this.bus.people.remove(p.person); p.person = null; } }
   comfort(dt) {
     const b = this.bus;
-    if (b.aLong < -2.8 && Math.abs(b.v) > 0.5) { if (this.penalty('hardbrake', '急ブレーキ！乗客がよろけた', 5 + this.standing * 2, 3 + this.standing * 0.5, 2.5)) this.audio.gasp(); }
-    else if (Math.abs(b.aLat) > 2.5) this.penalty('swerve', '急ハンドル！乗客が揺さぶられた', 5, 3, 2.5);
+    if (b.aLong < -2.8 && Math.abs(b.v) > 0.5) { if (this.penalty('hardbrake', t('msg.hardBrake'), 5 + this.standing * 2, 3 + this.standing * 0.5, 2.5)) this.audio.gasp(); }
+    else if (Math.abs(b.aLat) > 2.5) this.penalty('swerve', t('msg.swerve'), 5, 3, 2.5);
     else if (Math.abs(b.v) > 2 && Math.abs(b.aLong) < 1.6 && Math.abs(b.aLat) < 1.6) this.sat = Math.min(100, this.sat + dt * 0.25);
   }
   runEvents(dt) {
@@ -503,13 +504,13 @@ export class Game {
     if (!bl || remaining < 120 || this.door !== 'closed' || Math.abs(this.bus.v) < 2) { e.at = this.time + 3; return; }
     if (this.dock || (this.works && this.works.leg === L)) { e.at = this.time + 4; return; }
     this.events.shift();
-    if (e.kind === 'cyclist') { if (this.traffic.spawnCyclist(bl, 55 + Math.random() * 30)) this.toast('前方に自転車！1.5m以上あけて追い越そう', 'warn'); }
+    if (e.kind === 'cyclist') { if (this.traffic.spawnCyclist(bl, 55 + Math.random() * 30)) this.toast(t('msg.cyclist'), 'warn'); }
     else if (e.kind === 'taxi') this.traffic.spawnTaxiCutIn(bl, 45 + Math.random() * 15);
-    else if (e.kind === 'jaywalker') { const v = Math.abs(this.bus.v); if (this.traffic.spawnJaywalker(bl, Math.max(22, v * v / 4 + 14))) this.toast('歩行者が飛び出した！', 'bad'); this.audio.horn(0); }
+    else if (e.kind === 'jaywalker') { const v = Math.abs(this.bus.v); if (this.traffic.spawnJaywalker(bl, Math.max(22, v * v / 4 + 14))) this.toast(t('msg.jay'), 'bad'); this.audio.horn(0); }
   }
   startRain() {
     if (this.rain) return; this.rain = true; this.weatherCtl(true);
-    this.toast('雨が降ってきた！路面が滑りやすい（ブレーキ距離が伸びます）', 'warn');
+    this.toast(t('msg.rain'), 'warn');
   }
   finish() {
     if (this.finished) return; this.finished = true;
@@ -517,9 +518,9 @@ export class Game {
     const sat = Math.max(0, Math.round(this.sat));
     const clean = this.violations.red === 0 && this.violations.ped === 0 && this.violations.crash === 0;
     const missions = [
-      { text: '終点まで運行する', ok: true },
-      { text: `停車精度 平均80点以上（${Math.round(avgP)}点）`, ok: avgP >= 80 },
-      { text: `満足度70%以上・事故/信号無視なし（${sat}%）`, ok: sat >= 70 && clean },
+      { text: t('m1'), ok: true },
+      { text: t('m2v', { v: Math.round(avgP) }), ok: avgP >= 80 },
+      { text: t('m3v', { v: sat }), ok: sat >= 70 && clean },
     ];
     const bonus = sat * 3;
     this.score += bonus;

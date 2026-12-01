@@ -10,6 +10,7 @@ export const STAGES = [
   {
     id: 'westminster', no: 1, routeNo: '11', name: 'ウェストミンスター',
     subtitle: 'トラファルガー広場 → ビッグ・ベン → ウェストミンスター橋 → ウォータールー',
+    name_en: 'Westminster', subtitle_en: 'Trafalgar Square → Big Ben → Westminster Bridge → Waterloo',
     destination: 'WATERLOO',
     river: { axis: 'x', from: 180, to: 430, name: 'River Thames' },
     nodes: {
@@ -53,6 +54,7 @@ export const STAGES = [
   {
     id: 'piccadilly', no: 2, routeNo: '38', name: 'ピカデリー',
     subtitle: 'ハイド・パーク・コーナー → ピカデリー・サーカス → オックスフォード・サーカス',
+    name_en: 'Piccadilly', subtitle_en: 'Hyde Park Corner → Piccadilly Circus → Oxford Circus',
     destination: 'BOND STREET',
     nodes: {
       K: [-420, 0, 'e'],
@@ -90,6 +92,7 @@ export const STAGES = [
   {
     id: 'palace', no: 3, routeNo: '9', name: 'バッキンガム宮殿',
     subtitle: 'チャリング・クロス → アドミラルティ・アーチ → ザ・マル → バッキンガム宮殿',
+    name_en: 'Buckingham Palace', subtitle_en: 'Charing Cross → Admiralty Arch → The Mall → Buckingham Palace',
     destination: 'HYDE PARK CORNER',
     nodes: {
       CX: [380, 0, 'e'], T: [0, 0, 'j'], TS: [0, 320, 'e'],
@@ -124,6 +127,7 @@ export const STAGES = [
   {
     id: 'tower', no: 4, routeNo: '15', name: 'タワー・ブリッジ',
     subtitle: 'セント・ポール大聖堂 → ロンドン塔 → タワー・ブリッジ → ロンドン・ブリッジ駅',
+    name_en: 'Tower Bridge', subtitle_en: "St Paul's → Tower of London → Tower Bridge → London Bridge station",
     destination: 'LONDON BRIDGE', pc: 'EC4', borough: 'CITY OF LONDON',
     river: { axis: 'z', from: 262, to: 518, name: 'River Thames' },
     nodes: {
@@ -163,6 +167,7 @@ export const STAGES = [
   {
     id: 'grand', no: 5, routeNo: 'RV1', name: 'グランド・ツアー（雨）',
     subtitle: 'ウェストミンスター橋 → ビッグ・ベン → ザ・マル → 宮殿 → ハイド・パーク・コーナー → ピカデリー・サーカス',
+    name_en: 'Grand Tour (rain)', subtitle_en: 'Westminster Bridge → Big Ben → The Mall → the Palace → Hyde Park Corner → Piccadilly Circus',
     destination: 'PICCADILLY CIRCUS',
     river: { axis: 'x', from: 180, to: 430, name: 'River Thames' },
     nodes: {
@@ -222,6 +227,7 @@ export const STAGES = [
   {
     id: 'kensington', no: 6, routeNo: '74', name: 'ケンジントン',
     subtitle: 'ケンジントン・ハイ・ストリート → ロイヤル・アルバート・ホール → 自然史博物館 → ハロッズ → ナイツブリッジ',
+    name_en: 'Kensington', subtitle_en: 'Kensington High St → Royal Albert Hall → Natural History Museum → Harrods → Knightsbridge',
     destination: 'KNIGHTSBRIDGE', pc: 'SW7', borough: 'ROYAL BOROUGH OF KENSINGTON AND CHELSEA',
     nodes: {
       KH: [-700, 0, 'e'], RG: [-150, 0, 'j'], RGE: [250, 0, 'e'],
@@ -256,6 +262,7 @@ export const STAGES = [
   {
     id: 'camden', no: 7, routeNo: '24', name: 'ブルームズベリー〜カムデン',
     subtitle: 'コヴェント・ガーデン → 大英博物館 → セント・パンクラス駅 → カムデン・タウン',
+    name_en: 'Bloomsbury to Camden', subtitle_en: 'Covent Garden → British Museum → St Pancras → Camden Town',
     destination: 'CAMDEN TOWN', pc: 'WC1', borough: 'LONDON BOROUGH OF CAMDEN',
     nodes: {
       A: [0, 450, 'e'], CG: [0, 250, 'j'], CGE: [260, 250, 'e'],
@@ -304,49 +311,49 @@ export const STAGES = [
 ];
 
 export const BUSES = [
-  { id: 'modern-red', type: 'modern', livery: 'red', name: 'モダン・ロンドンバス', desc: '大きな前面ガラス。全長11.2m・定員80人。', unlock: null },
-  { id: 'routemaster-red', type: 'routemaster', livery: 'red', name: 'クラシック・ルートマスター', desc: '全長8.4mで小回りが利く名車。', unlock: { stage: 2, text: 'ステージ2クリア' } },
-  { id: 'vintage-red', type: 'vintage', livery: 'red', name: 'ヴィンテージ・ダブルデッカー', desc: '1930年代風。遅いがとても短い。', unlock: { stars: 6, text: '★6個' } },
-  { id: 'routemaster-green', type: 'routemaster', livery: 'green', name: 'カントリー・グリーン', desc: '郊外路線の緑のルートマスター。', unlock: { stage: 3, text: 'ステージ3クリア' } },
-  { id: 'special-gold', type: 'special', livery: 'gold', name: 'ゴールド・ジュビリー', desc: '記念塗装の特別車。加速が良い。', unlock: { stars: 10, text: '★10個' } },
-  { id: 'special-silver', type: 'special', livery: 'silver', name: 'シルバー・スペシャル', desc: '全ステージ制覇の証。', unlock: { stage: 5, text: 'ステージ5クリア' } },
-  { id: 'vintage-green', type: 'vintage', livery: 'green', name: 'グリーン・ヴィンテージ', desc: '郊外を走った緑の古典車。', unlock: { stage: 6, text: 'ステージ6クリア' } },
-  { id: 'routemaster-gold', type: 'routemaster', livery: 'gold', name: 'ゴールド・ルートマスター', desc: '記念塗装のルートマスター。', unlock: { stage: 7, text: 'ステージ7クリア' } },
-  { id: 'special-night', type: 'special', livery: 'night', name: 'ナイトバス', desc: 'ネオンが光る夜行バス塗装。', unlock: { stars: 18, text: '★18個' } },
+  { id: 'modern-red', type: 'modern', livery: 'red', name: 'モダン・ロンドンバス', name_en: 'Modern London Bus', desc_en: 'Big wraparound windscreen. 11.2 m, 80 passengers.', desc: '大きな前面ガラス。全長11.2m・定員80人。', unlock: null },
+  { id: 'routemaster-red', type: 'routemaster', livery: 'red', name: 'クラシック・ルートマスター', name_en: 'Classic Routemaster', desc_en: 'The legendary 8.4 m bus — nimble in tight streets.', desc: '全長8.4mで小回りが利く名車。', unlock: { stage: 2, text_en: 'Clear stage 2', text: 'ステージ2クリア' } },
+  { id: 'vintage-red', type: 'vintage', livery: 'red', name: 'ヴィンテージ・ダブルデッカー', name_en: 'Vintage Double Decker', desc_en: '1930s style. Slow but very short.', desc: '1930年代風。遅いがとても短い。', unlock: { stars: 6, text_en: '6 stars', text: '★6個' } },
+  { id: 'routemaster-green', type: 'routemaster', livery: 'green', name: 'カントリー・グリーン', name_en: 'Country Green', desc_en: 'Green Routemaster from the country routes.', desc: '郊外路線の緑のルートマスター。', unlock: { stage: 3, text_en: 'Clear stage 3', text: 'ステージ3クリア' } },
+  { id: 'special-gold', type: 'special', livery: 'gold', name: 'ゴールド・ジュビリー', name_en: 'Gold Jubilee', desc_en: 'Commemorative livery with quick acceleration.', desc: '記念塗装の特別車。加速が良い。', unlock: { stars: 10, text_en: '10 stars', text: '★10個' } },
+  { id: 'special-silver', type: 'special', livery: 'silver', name: 'シルバー・スペシャル', name_en: 'Silver Special', desc_en: 'Proof that you conquered the city.', desc: '全ステージ制覇の証。', unlock: { stage: 5, text_en: 'Clear stage 5', text: 'ステージ5クリア' } },
+  { id: 'vintage-green', type: 'vintage', livery: 'green', name: 'グリーン・ヴィンテージ', name_en: 'Green Vintage', desc_en: 'Classic green bus from the suburbs.', desc: '郊外を走った緑の古典車。', unlock: { stage: 6, text_en: 'Clear stage 6', text: 'ステージ6クリア' } },
+  { id: 'routemaster-gold', type: 'routemaster', livery: 'gold', name: 'ゴールド・ルートマスター', name_en: 'Gold Routemaster', desc_en: 'Commemorative Routemaster.', desc: '記念塗装のルートマスター。', unlock: { stage: 7, text_en: 'Clear stage 7', text: 'ステージ7クリア' } },
+  { id: 'special-night', type: 'special', livery: 'night', name: 'ナイトバス', name_en: 'Night Bus', desc_en: 'Dark livery with glowing neon trim.', desc: 'ネオンが光る夜行バス塗装。', unlock: { stars: 18, text_en: '18 stars', text: '★18個' } },
 ];
 
 // 名所図鑑 (landmark encyclopedia)
 export const LANDMARK_INFO = [
-  { mod: 'landmarks', fn: 'createElizabethTower', jp: 'ビッグ・ベン（エリザベス・タワー）', en: 'Big Ben', stages: [1, 5], desc: '国会議事堂の時計塔。高さ96m。時計はゲーム内でも現在のロンドン時刻を指します。' },
-  { mod: 'landmarks', fn: 'createPalaceOfWestminster', jp: '国会議事堂', en: 'Palace of Westminster', stages: [1, 5], desc: 'テムズ川沿いのゴシック・リヴァイヴァル建築。端にヴィクトリア・タワー。' },
-  { mod: 'landmarks', fn: 'createWestminsterAbbey', jp: 'ウェストミンスター寺院', en: 'Westminster Abbey', stages: [1, 5], desc: '戴冠式が行われるゴシック様式の教会。西正面の2本の塔が目印。' },
-  { mod: 'landmarks', fn: 'createLondonEye', jp: 'ロンドン・アイ', en: 'London Eye', stages: [1, 5], desc: 'テムズ川南岸の大観覧車。直径約120m、ゆっくり回転しています。' },
-  { mod: 'landmarks', fn: 'createNelsonsColumn', jp: 'ネルソン記念柱とトラファルガー広場', en: "Nelson's Column", stages: [1, 3, 5], desc: '高さ約52mの記念柱と4頭のライオン像、噴水。' },
-  { mod: 'landmarks', fn: 'createNationalGallery', jp: 'ナショナル・ギャラリー', en: 'National Gallery', stages: [1, 3, 5], desc: 'トラファルガー広場北側の美術館。列柱とドームの新古典主義建築。' },
-  { mod: 'extras', fn: 'createHorseGuards', jp: 'ホース・ガーズ', en: 'Horse Guards', stages: [1, 5], desc: 'ホワイトホールの騎兵隊司令部。騎馬の衛兵が門を守ります。' },
-  { mod: 'extras', fn: 'createCenotaph', jp: 'セノタフ（戦没者記念碑）', en: 'The Cenotaph', stages: [1, 5], desc: 'ホワイトホールの道路中央に立つ記念碑。両側に4種類の旗。' },
-  { mod: 'extras', fn: 'createDowningGates', jp: 'ダウニング街の門', en: 'Downing Street', stages: [1, 5], desc: '首相官邸がある通りの入口。警備の門と警官。' },
-  { mod: 'landmarks2', fn: 'createAdmiraltyArch', jp: 'アドミラルティ・アーチ', en: 'Admiralty Arch', stages: [3, 5], desc: 'ザ・マルの入口。中央のアーチをバスでくぐります。' },
-  { mod: 'landmarks', fn: 'createBuckinghamPalace', jp: 'バッキンガム宮殿', en: 'Buckingham Palace', stages: [3, 5], desc: '国王の公邸。正面バルコニーと黒と金の柵。' },
-  { mod: 'landmarks', fn: 'createVictoriaMemorial', jp: 'ヴィクトリア記念碑', en: 'Victoria Memorial', stages: [3, 5], desc: '宮殿前のラウンドアバウト中央。金色の勝利の女神像。' },
-  { mod: 'landmarks2', fn: 'createWellingtonArch', jp: 'ウェリントン・アーチ', en: 'Wellington Arch', stages: [2, 5], desc: 'ハイド・パーク・コーナーのラウンドアバウトの中央。頂上に4頭立ての馬車像。' },
-  { mod: 'landmarks2', fn: 'createEros', jp: 'エロス像（シャフツベリー記念噴水）', en: 'Eros', stages: [2, 5], desc: 'ピカデリー・サーカスの中心に立つアルミ製の像。' },
-  { mod: 'landmarks2', fn: 'createPiccadillyCircusScreens', jp: 'ピカデリー・サーカスの広告スクリーン', en: 'Piccadilly Lights', stages: [2, 5], desc: '曲面の巨大スクリーン。広告は架空のものが切り替わります。' },
-  { mod: 'landmarks2', fn: 'createStPauls', jp: 'セント・ポール大聖堂', en: "St Paul's Cathedral", stages: [4], desc: 'レンが設計したバロック様式の大聖堂。大ドームの高さ111m。' },
-  { mod: 'extras', fn: 'createMonument', jp: 'モニュメント（ロンドン大火記念塔）', en: 'The Monument', stages: [4], desc: '1666年のロンドン大火の記念柱。頂上に金色の炎の壺。' },
-  { mod: 'extras', fn: 'createGherkin', jp: 'ガーキン（30セント・メリー・アクス）', en: 'The Gherkin', stages: [4], desc: 'シティの高層ビル。キュウリのような形。' },
-  { mod: 'landmarks2', fn: 'createTowerOfLondon', jp: 'ロンドン塔', en: 'Tower of London', stages: [4], desc: '中世の城塞。中央に白い天守ホワイト・タワー。' },
-  { mod: 'landmarks2', fn: 'createTowerBridge', jp: 'タワー・ブリッジ', en: 'Tower Bridge', stages: [4], desc: '2本のゴシック塔と水色の吊り構造。実際にバスで渡ります。' },
-  { mod: 'landmarks2', fn: 'createShard', jp: 'ザ・シャード', en: 'The Shard', stages: [4], desc: 'ロンドン・ブリッジ駅隣の高さ310mのガラスの尖塔ビル。' },
-  { mod: 'landmarks3', fn: 'createRoyalAlbertHall', jp: 'ロイヤル・アルバート・ホール', en: 'Royal Albert Hall', stages: [6], desc: '楕円形の赤レンガのコンサートホール。上部にモザイクの帯。' },
-  { mod: 'landmarks3', fn: 'createAlbertMemorial', jp: 'アルバート記念碑', en: 'Albert Memorial', stages: [6], desc: 'ケンジントン・ガーデンズの金色のアルバート公像とゴシックの天蓋。' },
-  { mod: 'landmarks3', fn: 'createNaturalHistoryMuseum', jp: '自然史博物館', en: 'Natural History Museum', stages: [6], desc: '大聖堂のようなロマネスク様式。テラコッタと青灰色の帯。' },
-  { mod: 'landmarks3', fn: 'createHarrods', jp: 'ハロッズ', en: 'Harrods', stages: [6], desc: 'ブロンプトン・ロードのテラコッタ色の老舗百貨店。中央にドーム。' },
-  { mod: 'landmarks4', fn: 'createCoventGardenMarket', jp: 'コヴェント・ガーデン・マーケット', en: 'Covent Garden Market', stages: [7], desc: '広場に建つ新古典主義の市場。ガラス屋根のアーケード。' },
-  { mod: 'landmarks4', fn: 'createStPaulsCoventGarden', jp: 'セント・ポール教会（俳優の教会）', en: "St Paul's, Covent Garden", stages: [7], desc: 'イニゴー・ジョーンズ設計。広場に面したトスカナ式の柱廊。' },
-  { mod: 'landmarks4', fn: 'createBritishMuseum', jp: '大英博物館', en: 'British Museum', stages: [7], desc: 'ギリシャ神殿風の列柱と破風の正面。' },
-  { mod: 'landmarks4', fn: 'createStPancras', jp: 'セント・パンクラス駅', en: 'St Pancras', stages: [7], desc: '赤レンガのゴシック様式のホテルと巨大なアーチ屋根。ユーロスターの発着駅。' },
-  { mod: 'landmarks4', fn: 'createKingsCross', jp: 'キングス・クロス駅', en: "King's Cross", stages: [7], desc: '黄色いレンガの2つの大アーチと時計塔。' },
-  { mod: 'landmarks4', fn: 'createCamdenShops', jp: 'カムデン・ハイ・ストリートの店並み', en: 'Camden High Street', stages: [7], args: [100], desc: '原色に塗られた店と、壁に付いた巨大なブーツなどのオブジェ。' },
-  { mod: 'landmarks4', fn: 'createCamdenLockBridge', jp: 'カムデン・ロックの鉄道橋', en: 'Camden Lock bridge', stages: [7], args: [30], desc: '「CAMDEN LOCK」の文字が描かれた鉄道橋。この下をくぐります。' },
+  { mod: 'landmarks', fn: 'createElizabethTower', jp: 'ビッグ・ベン（エリザベス・タワー）', en: 'Big Ben', stages: [1, 5], desc_en: 'The clock tower of Parliament, 96 m tall. In the game its clock shows the real London time.', desc: '国会議事堂の時計塔。高さ96m。時計はゲーム内でも現在のロンドン時刻を指します。' },
+  { mod: 'landmarks', fn: 'createPalaceOfWestminster', jp: '国会議事堂', en: 'Palace of Westminster', stages: [1, 5], desc_en: 'Gothic Revival home of Parliament on the Thames, with the Victoria Tower at the far end.', desc: 'テムズ川沿いのゴシック・リヴァイヴァル建築。端にヴィクトリア・タワー。' },
+  { mod: 'landmarks', fn: 'createWestminsterAbbey', jp: 'ウェストミンスター寺院', en: 'Westminster Abbey', stages: [1, 5], desc_en: 'Gothic church where coronations take place; look for the two west towers.', desc: '戴冠式が行われるゴシック様式の教会。西正面の2本の塔が目印。' },
+  { mod: 'landmarks', fn: 'createLondonEye', jp: 'ロンドン・アイ', en: 'London Eye', stages: [1, 5], desc_en: 'Giant observation wheel on the South Bank, about 120 m across, slowly turning.', desc: 'テムズ川南岸の大観覧車。直径約120m、ゆっくり回転しています。' },
+  { mod: 'landmarks', fn: 'createNelsonsColumn', jp: 'ネルソン記念柱とトラファルガー広場', en: "Nelson's Column", stages: [1, 3, 5], desc_en: 'The 52 m column with four bronze lions and fountains in Trafalgar Square.', desc: '高さ約52mの記念柱と4頭のライオン像、噴水。' },
+  { mod: 'landmarks', fn: 'createNationalGallery', jp: 'ナショナル・ギャラリー', en: 'National Gallery', stages: [1, 3, 5], desc_en: 'Neoclassical art gallery on the north side of Trafalgar Square, with portico and dome.', desc: 'トラファルガー広場北側の美術館。列柱とドームの新古典主義建築。' },
+  { mod: 'extras', fn: 'createHorseGuards', jp: 'ホース・ガーズ', en: 'Horse Guards', stages: [1, 5], desc_en: 'Household Cavalry headquarters on Whitehall, guarded by mounted troopers.', desc: 'ホワイトホールの騎兵隊司令部。騎馬の衛兵が門を守ります。' },
+  { mod: 'extras', fn: 'createCenotaph', jp: 'セノタフ（戦没者記念碑）', en: 'The Cenotaph', stages: [1, 5], desc_en: 'War memorial standing in the middle of Whitehall, flanked by four flags.', desc: 'ホワイトホールの道路中央に立つ記念碑。両側に4種類の旗。' },
+  { mod: 'extras', fn: 'createDowningGates', jp: 'ダウニング街の門', en: 'Downing Street', stages: [1, 5], desc_en: "The security gates at the end of the Prime Minister's street.", desc: '首相官邸がある通りの入口。警備の門と警官。' },
+  { mod: 'landmarks2', fn: 'createAdmiraltyArch', jp: 'アドミラルティ・アーチ', en: 'Admiralty Arch', stages: [3, 5], desc_en: 'Gateway to The Mall — you drive the bus through the central arch.', desc: 'ザ・マルの入口。中央のアーチをバスでくぐります。' },
+  { mod: 'landmarks', fn: 'createBuckinghamPalace', jp: 'バッキンガム宮殿', en: 'Buckingham Palace', stages: [3, 5], desc_en: "The monarch's official residence, with its balcony and black-and-gold railings.", desc: '国王の公邸。正面バルコニーと黒と金の柵。' },
+  { mod: 'landmarks', fn: 'createVictoriaMemorial', jp: 'ヴィクトリア記念碑', en: 'Victoria Memorial', stages: [3, 5], desc_en: 'At the centre of the roundabout in front of the Palace, crowned by a gilded Victory.', desc: '宮殿前のラウンドアバウト中央。金色の勝利の女神像。' },
+  { mod: 'landmarks2', fn: 'createWellingtonArch', jp: 'ウェリントン・アーチ', en: 'Wellington Arch', stages: [2, 5], desc_en: 'In the middle of the Hyde Park Corner roundabout, topped by a four-horse chariot.', desc: 'ハイド・パーク・コーナーのラウンドアバウトの中央。頂上に4頭立ての馬車像。' },
+  { mod: 'landmarks2', fn: 'createEros', jp: 'エロス像（シャフツベリー記念噴水）', en: 'Eros', stages: [2, 5], desc_en: 'The aluminium archer at the heart of Piccadilly Circus.', desc: 'ピカデリー・サーカスの中心に立つアルミ製の像。' },
+  { mod: 'landmarks2', fn: 'createPiccadillyCircusScreens', jp: 'ピカデリー・サーカスの広告スクリーン', en: 'Piccadilly Lights', stages: [2, 5], desc_en: 'The famous curved giant screens (with invented ads).', desc: '曲面の巨大スクリーン。広告は架空のものが切り替わります。' },
+  { mod: 'landmarks2', fn: 'createStPauls', jp: 'セント・ポール大聖堂', en: "St Paul's Cathedral", stages: [4], desc_en: "Wren's Baroque cathedral, its great dome rising to 111 m.", desc: 'レンが設計したバロック様式の大聖堂。大ドームの高さ111m。' },
+  { mod: 'extras', fn: 'createMonument', jp: 'モニュメント（ロンドン大火記念塔）', en: 'The Monument', stages: [4], desc_en: 'Column commemorating the Great Fire of 1666, topped by a golden flaming urn.', desc: '1666年のロンドン大火の記念柱。頂上に金色の炎の壺。' },
+  { mod: 'extras', fn: 'createGherkin', jp: 'ガーキン（30セント・メリー・アクス）', en: 'The Gherkin', stages: [4], desc_en: '30 St Mary Axe in the City, the famous gherkin-shaped tower.', desc: 'シティの高層ビル。キュウリのような形。' },
+  { mod: 'landmarks2', fn: 'createTowerOfLondon', jp: 'ロンドン塔', en: 'Tower of London', stages: [4], desc_en: 'Medieval fortress with the White Tower keep at its heart.', desc: '中世の城塞。中央に白い天守ホワイト・タワー。' },
+  { mod: 'landmarks2', fn: 'createTowerBridge', jp: 'タワー・ブリッジ', en: 'Tower Bridge', stages: [4], desc_en: 'Twin Gothic towers and pale-blue suspension chains — you drive across it.', desc: '2本のゴシック塔と水色の吊り構造。実際にバスで渡ります。' },
+  { mod: 'landmarks2', fn: 'createShard', jp: 'ザ・シャード', en: 'The Shard', stages: [4], desc_en: 'The 310 m glass spire next to London Bridge station.', desc: 'ロンドン・ブリッジ駅隣の高さ310mのガラスの尖塔ビル。' },
+  { mod: 'landmarks3', fn: 'createRoyalAlbertHall', jp: 'ロイヤル・アルバート・ホール', en: 'Royal Albert Hall', stages: [6], desc_en: 'Oval red-brick concert hall with a mosaic frieze below the dome.', desc: '楕円形の赤レンガのコンサートホール。上部にモザイクの帯。' },
+  { mod: 'landmarks3', fn: 'createAlbertMemorial', jp: 'アルバート記念碑', en: 'Albert Memorial', stages: [6], desc_en: 'Gilded statue of Prince Albert under a Gothic canopy in Kensington Gardens.', desc: 'ケンジントン・ガーデンズの金色のアルバート公像とゴシックの天蓋。' },
+  { mod: 'landmarks3', fn: 'createNaturalHistoryMuseum', jp: '自然史博物館', en: 'Natural History Museum', stages: [6], desc_en: 'Cathedral-like Romanesque museum in terracotta with blue-grey bands.', desc: '大聖堂のようなロマネスク様式。テラコッタと青灰色の帯。' },
+  { mod: 'landmarks3', fn: 'createHarrods', jp: 'ハロッズ', en: 'Harrods', stages: [6], desc_en: 'The great terracotta department store on Brompton Road, with its central dome.', desc: 'ブロンプトン・ロードのテラコッタ色の老舗百貨店。中央にドーム。' },
+  { mod: 'landmarks4', fn: 'createCoventGardenMarket', jp: 'コヴェント・ガーデン・マーケット', en: 'Covent Garden Market', stages: [7], desc_en: 'Neoclassical market hall on the piazza with glass-roofed arcades.', desc: '広場に建つ新古典主義の市場。ガラス屋根のアーケード。' },
+  { mod: 'landmarks4', fn: 'createStPaulsCoventGarden', jp: 'セント・ポール教会（俳優の教会）', en: "St Paul's, Covent Garden", stages: [7], desc_en: "Inigo Jones's 'actors' church' with its Tuscan portico facing the piazza.", desc: 'イニゴー・ジョーンズ設計。広場に面したトスカナ式の柱廊。' },
+  { mod: 'landmarks4', fn: 'createBritishMuseum', jp: '大英博物館', en: 'British Museum', stages: [7], desc_en: 'Greek Revival front with a great colonnade and pediment.', desc: 'ギリシャ神殿風の列柱と破風の正面。' },
+  { mod: 'landmarks4', fn: 'createStPancras', jp: 'セント・パンクラス駅', en: 'St Pancras', stages: [7], desc_en: 'Red-brick Gothic hotel and the vast arched train shed — home of the Eurostar.', desc: '赤レンガのゴシック様式のホテルと巨大なアーチ屋根。ユーロスターの発着駅。' },
+  { mod: 'landmarks4', fn: 'createKingsCross', jp: 'キングス・クロス駅', en: "King's Cross", stages: [7], desc_en: 'Yellow brick facade with two huge arches and a clock tower.', desc: '黄色いレンガの2つの大アーチと時計塔。' },
+  { mod: 'landmarks4', fn: 'createCamdenShops', jp: 'カムデン・ハイ・ストリートの店並み', en: 'Camden High Street', stages: [7], args: [100], desc_en: 'Shops painted in loud colours with giant boots and other sculptures on the walls.', desc: '原色に塗られた店と、壁に付いた巨大なブーツなどのオブジェ。' },
+  { mod: 'landmarks4', fn: 'createCamdenLockBridge', jp: 'カムデン・ロックの鉄道橋', en: 'Camden Lock bridge', stages: [7], args: [30], desc_en: 'The railway bridge with CAMDEN LOCK on it — you drive underneath.', desc: '「CAMDEN LOCK」の文字が描かれた鉄道橋。この下をくぐります。' },
 ];

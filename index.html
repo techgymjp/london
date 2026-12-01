@@ -15,60 +15,52 @@
   <div class="title-wrap">
     <div class="roundel-free"><span>LONDON</span></div>
     <h1>TOP DECK</h1>
-    <p class="tag">2階建てバス・最前列からの運転シミュレーター</p>
+    <p class="tag" data-i18n="title.tag"></p>
     <div class="btns">
-      <button id="btn-start" class="big">運行開始 ▶</button>
-      <button id="btn-help">遊び方</button>
+      <button id="btn-start" class="big" data-i18n="title.start"></button>
+      <button id="btn-help" data-i18n="title.help"></button>
+      <button id="btn-lang" data-i18n="lang.toggle"></button>
     </div>
-    <p class="small">PCはキーボード／ゲームパッド、スマホはタッチ操作に対応</p>
+    <p class="small" data-i18n="title.note"></p>
   </div>
 </section>
 
 <section id="help-screen" class="screen hidden">
   <div class="panel">
-    <h2>遊び方</h2>
+    <h2 data-i18n="help.title"></h2>
     <div class="cols">
       <div>
-        <h3>操作</h3>
+        <h3 data-i18n="help.controls"></h3>
         <table class="keys">
-          <tr><td>↑ / W</td><td>アクセル</td></tr>
-          <tr><td>↓ / S</td><td>ブレーキ</td></tr>
-          <tr><td>← → / A D</td><td>ハンドル</td></tr>
-          <tr><td>Space / Enter</td><td>ドア開閉</td></tr>
-          <tr><td>↓ 長押し（停止中）</td><td>バック（↑で前進に戻る）／ R キーでも切替</td></tr>
-          <tr><td>マウスドラッグ</td><td>見回す（Cで正面）</td></tr>
-          <tr><td>H / M / B / P</td><td>クラクション / 消音 / BGM切替 / ポーズ</td></tr>
+          <tr><td>↑ / W</td><td data-i18n="k.throttle"></td></tr>
+          <tr><td>↓ / S</td><td data-i18n="k.brake"></td></tr>
+          <tr><td>← → / A D</td><td data-i18n="k.steer"></td></tr>
+          <tr><td>Space / Enter</td><td data-i18n="k.door"></td></tr>
+          <tr><td data-i18n="k.reverseKey"></td><td data-i18n="k.reverse"></td></tr>
+          <tr><td data-i18n="k.mouse"></td><td data-i18n="k.look"></td></tr>
+          <tr><td>H / M / B / P</td><td data-i18n="k.misc"></td></tr>
         </table>
       </div>
       <div>
-        <h3>運転手の仕事</h3>
-        <ul>
-          <li><b>左側通行</b>。ロンドン中心部は<b>20mph制限</b>。</li>
-          <li>バス停の<b>黄色い枠</b>にピッタリ止め、<b>縁石に寄せて</b>ドアを開ける。停車精度が点数になります。</li>
-          <li>降りる客がいると<b>チン♪</b>とベルが鳴ります。待っている客がいる停留所は通過禁止。</li>
-          <li>全長11mの車体は<b>内輪差</b>が大きい。左折は大回りしないと後輪が縁石に乗り上げます。</li>
-          <li><b>ラウンドアバウト</b>は時計回り。右から来る車が優先。ナビの「◯番目の出口」で出ます。</li>
-          <li>2階で席を探して歩いている乗客がいる時に急ブレーキ・急ハンドルをすると、よろけて満足度が下がります。</li>
-          <li>街路樹に寄りすぎると、枝が<b>2階席の窓を直撃</b>します。</li>
-          <li>自転車・飛び出し・タクシーの割り込み・雨・道路工事など、毎回違うハプニングが起きます。</li>
-        </ul>
+        <h3 data-i18n="help.duties"></h3>
+        <ul data-i18n-html="help.list"></ul>
       </div>
     </div>
-    <button id="btn-help-back">戻る</button>
+    <button id="btn-help-back" data-i18n="back"></button>
   </div>
 </section>
 
 <section id="stage-screen" class="screen hidden">
   <div class="panel wide">
-    <div class="ss-head"><h2>路線を選ぶ</h2><div class="ss-meta">★ <b id="total-stars">0</b> ・ 車両: <b id="cur-bus"></b> <button id="btn-garage">車庫（バスコレクション）</button> <button id="btn-gallery">名所図鑑</button></div></div>
+    <div class="ss-head"><h2 data-i18n="stages.title"></h2><div class="ss-meta">★ <b id="total-stars">0</b> ・ <span data-i18n="stages.bus"></span>: <b id="cur-bus"></b> <button id="btn-garage" data-i18n="stages.garage"></button> <button id="btn-gallery" data-i18n="stages.gallery"></button></div></div>
     <div id="stage-list" class="stage-list"></div>
-    <p class="small">ステージをクリアすると次の路線が解放。ミッション（★）を集めると新しいバスを獲得できます。</p>
+    <p class="small" data-i18n="stages.note"></p>
   </div>
 </section>
 
 <section id="garage-screen" class="screen hidden">
   <div class="panel wide garage">
-    <div class="ss-head"><h2>車庫 ― バスコレクション</h2><button id="btn-garage-back">← 路線選択へ</button></div>
+    <div class="ss-head"><h2 data-i18n="garage.title"></h2><button id="btn-garage-back" data-i18n="garage.back"></button></div>
     <div class="garage-body">
       <div class="garage-view"><canvas id="garage-canvas"></canvas><div id="garage-name" class="garage-name"></div></div>
       <div id="bus-list" class="bus-list"></div>
@@ -78,7 +70,7 @@
 
 <section id="gallery-screen" class="screen hidden">
   <div class="panel wide garage">
-    <div class="ss-head"><h2>名所図鑑 ― ロンドンの名所</h2><button id="btn-gallery-back">← 路線選択へ</button></div>
+    <div class="ss-head"><h2 data-i18n="gallery.title"></h2><button id="btn-gallery-back" data-i18n="garage.back"></button></div>
     <div class="garage-body">
       <div class="garage-view"><canvas id="gallery-canvas"></canvas><div id="gallery-name" class="garage-name"></div><div id="gallery-desc" class="gallery-desc"></div></div>
       <div id="gallery-list" class="bus-list"></div>
@@ -87,7 +79,7 @@
 </section>
 
 <section id="loading-screen" class="screen hidden">
-  <div class="loading"><div class="spinner"></div><div id="loading-title"></div><div id="loading-sub" class="small"></div><div class="small">街を建設中…</div></div>
+  <div class="loading"><div class="spinner"></div><div id="loading-title"></div><div id="loading-sub" class="small"></div><div class="small" data-i18n="loading.city"></div></div>
 </section>
 
 <section id="brief-screen" class="screen hidden">
@@ -95,11 +87,11 @@
     <h2 id="brief-title"></h2>
     <p id="brief-sub" class="small"></p>
     <div class="cols">
-      <div><h3>停留所</h3><ol id="brief-stops"></ol></div>
-      <div><h3>ミッション</h3><ul class="missions"><li>★ 終点まで運行する</li><li>★ 停車精度 平均80点以上</li><li>★ 満足度70%以上・事故/信号無視なし</li></ul>
-        <p>車両: <b id="brief-bus"></b><br>天気: <b id="brief-weather"></b></p></div>
+      <div><h3 data-i18n="brief.stops"></h3><ol id="brief-stops"></ol></div>
+      <div><h3 data-i18n="brief.missions"></h3><ul class="missions"><li>★ <span data-i18n="m1"></span></li><li>★ <span data-i18n="m2"></span></li><li>★ <span data-i18n="m3"></span></li></ul>
+        <p><span data-i18n="brief.bus"></span>: <b id="brief-bus"></b><br><span data-i18n="brief.weather"></span>: <b id="brief-weather"></b></p></div>
     </div>
-    <button id="btn-go" class="big">出発！</button>
+    <button id="btn-go" class="big" data-i18n="brief.go"></button>
   </div>
 </section>
 
@@ -108,12 +100,12 @@
   <button id="btn-pause" class="pausebtn">II</button>
   <div class="touchpad">
     <div class="tp-left"><button data-t="left">◀</button><button data-t="right">▶</button></div>
-    <div class="tp-right"><button data-t="rev" class="small-b">R</button><button data-t="door" class="small-b">ドア</button><button data-t="brake">ブレーキ</button><button data-t="throttle">アクセル</button></div>
+    <div class="tp-right"><button data-t="rev" class="small-b">R</button><button data-t="door" class="small-b">DOOR</button><button data-t="brake" data-i18n="k.brake"></button><button data-t="throttle" data-i18n="k.throttle"></button></div>
   </div>
 </section>
 
 <section id="pause-screen" class="overlay hidden">
-  <div class="panel"><h2>一時停止</h2><button id="btn-resume" class="big">再開</button><button id="btn-quit">路線選択に戻る</button></div>
+  <div class="panel"><h2 data-i18n="pause.title"></h2><button id="btn-resume" class="big" data-i18n="pause.resume"></button><button id="btn-quit" data-i18n="pause.quit"></button></div>
 </section>
 
 <section id="result-screen" class="screen hidden">
@@ -124,7 +116,8 @@
     <ul id="res-missions" class="missions"></ul>
     <p id="res-detail" class="small"></p>
     <div id="res-unlock"></div>
-    <div class="btns"><button id="res-next" class="big">次の路線へ ▶</button><button id="res-retry">もう一度</button><button id="btn-res-menu">路線選択</button></div>
+    <div class="btns share-row"><button id="share-native" class="share-btn">📤 <span data-i18n="share.share"></span></button><button id="share-x" class="share-btn">𝕏 <span data-i18n="share.x"></span></button><button id="share-copy" class="share-btn">📋 <span data-i18n="share.copy"></span></button></div>
+    <div class="btns"><button id="res-next" class="big" data-i18n="res.next"></button><button id="res-retry" data-i18n="res.retry"></button><button id="btn-res-menu" data-i18n="res.menu"></button></div>
   </div>
 </section>
 
