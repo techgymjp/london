@@ -175,3 +175,6 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .title-foot a { color: var(--ink); }
 .small-btn { padding: 4px 10px; font-size: 0.75rem; }
 .rewind-offer { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); pointer-events: auto; background: rgba(20, 90, 60, 0.95); border: 2px solid #6be38f; border-radius: 12px; padding: 12px 18px; font-weight: 800; font-size: 15px; max-width: 90vw; animation: pop 0.3s ease-out; }
+
+/* the Android app and touch devices show touch controls only */
+body.touch .pc-only, body.app .pc-only { display: none !important; }

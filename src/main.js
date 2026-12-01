@@ -360,6 +360,7 @@ $('btn-quit').onclick = () => withAd(() => { music.play('menu'); paused = false;
 $('btn-res-menu').onclick = () => withAd(() => { music.play('menu'); renderStages(); show('stage-screen'); state = 'menu'; });
 $('btn-pause').onclick = togglePause;
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+if (isNativeApp) document.body.classList.add('touch', 'app');
 
 // ---------- loop ----------
 let last = performance.now();

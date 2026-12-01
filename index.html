@@ -23,7 +23,7 @@
       <button id="btn-help" data-i18n="title.help"></button>
       <button id="btn-lang" data-i18n="lang.toggle"></button>
     </div>
-    <p class="small" data-i18n="title.note"></p>
+    <p class="small pc-only" data-i18n="title.note"></p>
     <div class="title-foot"><span id="app-version"></span> · <a id="privacy-link" target="_blank" rel="noopener" data-i18n="title.privacy"></a> <button id="btn-ad-privacy" class="hidden small-btn" data-i18n="title.adSettings"></button></div>
   </div>
 </section>
@@ -34,7 +34,7 @@
     <div class="cols">
       <div>
         <h3 data-i18n="help.controls"></h3>
-        <table class="keys">
+        <table class="keys pc-only">
           <tr><td>↑ / W</td><td data-i18n="k.throttle"></td></tr>
           <tr><td>↓ / S</td><td data-i18n="k.brake"></td></tr>
           <tr><td>← → / A D</td><td data-i18n="k.steer"></td></tr>
@@ -42,7 +42,16 @@
           <tr><td data-i18n="k.reverseKey"></td><td data-i18n="k.reverse"></td></tr>
           <tr><td data-i18n="k.mouse"></td><td data-i18n="k.look"></td></tr>
           <tr><td>H / M / B / P</td><td data-i18n="k.misc"></td></tr>
-          <tr><td data-i18n="k.touchTitle"></td><td data-i18n="k.touch"></td></tr>
+        </table>
+        <h3 class="pc-only" data-i18n="k.touchTitle"></h3>
+        <table class="keys">
+          <tr><td>◀ ▶</td><td data-i18n="t.steer"></td></tr>
+          <tr><td data-i18n="t.accelBtn"></td><td data-i18n="t.accel"></td></tr>
+          <tr><td data-i18n="t.brakeBtn"></td><td data-i18n="t.brake"></td></tr>
+          <tr><td data-i18n="t.doorBtn"></td><td data-i18n="t.door"></td></tr>
+          <tr><td data-i18n="t.revBtn"></td><td data-i18n="t.rev"></td></tr>
+          <tr><td data-i18n="t.dragBtn"></td><td data-i18n="t.drag"></td></tr>
+          <tr><td>II</td><td data-i18n="t.pause"></td></tr>
         </table>
       </div>
       <div>
