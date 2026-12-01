@@ -265,6 +265,7 @@ export class Game {
     const L = this.legs[this.leg], next = this.legs[this.leg + 1];
     const loc = (l) => { const rx = f.x - l.a.x, rz = f.z - l.a.z; return { t: rx * l.dx + rz * l.dz, lat: rx * l.dz - rz * l.dx }; };
     const cur = loc(L);
+    this.curT = cur.t;
     const inNode = Math.abs(f.x - L.b.x) <= L.b.N + 3 && Math.abs(f.z - L.b.z) <= L.b.N + 3;
     let on = (cur.t > -5 && cur.t < L.len + 5 && Math.abs(cur.lat) < L.e.hw + L.e.ws + 1.5) || inNode;
     if (next) { const n = loc(next); if (n.t > L.b.N + 1 && n.t < next.len && Math.abs(n.lat) < next.e.hw + next.e.ws + 1.5) { this.leg++; on = true; this.prevDistIn = null; } }
@@ -324,6 +325,16 @@ export class Game {
     this.prevDistIn = distIn;
   }
 
+  // distance along the route from the bus front to the next stop's stopping point (works across junctions)
+  distToStop(s) {
+    if (!s || s.legIndex < 0) return null;
+    if (s.geom && this.legs[this.leg].e === s.edge) return Math.max(0, -s.geom.along);
+    if (s.legIndex < this.leg) return 0;
+    const L = this.legs[this.leg];
+    let d = Math.max(0, L.len - (this.curT ?? 0));
+    for (let i = this.leg + 1; i < s.legIndex; i++) d += this.legs[i].len;
+    return d + s.t + 0.5;
+  }
   stopGeom(s) {
     const b = this.bus, f = b.frontPoint();
     const along = (f.x - s.from.x) * s.dx + (f.z - s.from.z) * s.dz - (s.t + 0.5);

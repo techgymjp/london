@@ -68,7 +68,7 @@ const D = {
   'hud.doorClosed': ['ドア 閉', 'Doors closed'], 'hud.doorBoarding': ['ドア 開・乗降中', 'Doors open · boarding'], 'hud.doorDone': ['ドア 開・Spaceで閉', 'Doors open · Space to close'],
   'hud.dock': ['停車位置', 'Stopping position'], 'hud.dockAlong': ['前後', 'Position'], 'hud.dockGap': ['縁石まで', 'To kerb'],
   'hud.stopRes': ['位置ズレ {a}m ・ 縁石 {g}m', 'Offset {a} m · kerb {g} m'],
-  'nav.end': ['終点まで道なり', 'Follow the road to the terminus'], 'nav.round': ['ラウンドアバウト {n}番目の出口', 'Roundabout: take exit {n}'], 'nav.roundSub': ['右から来る車が優先・時計回り', 'Give way to the right · clockwise'],
+  'nav.end': ['終点まで道なり', 'Follow the road to the terminus'], 'nav.round': ['ラウンドアバウト<wbr> {n}番目の出口', 'Roundabout:<wbr> take exit {n}'], 'nav.roundSub': ['右から来る車が優先・時計回り', 'Give way to the right · clockwise'],
   'nav.straight': ['直進', 'Straight on'], 'nav.right': ['右折', 'Turn right'], 'nav.rightSub': ['対向車に注意', 'Watch for oncoming traffic'], 'nav.left': ['左折', 'Turn left'], 'nav.leftSub': ['内輪差に注意・大回りで', 'Swing wide — rear wheels cut in'],
   // ---- game messages ----
   'msg.startTouch': ['◀▶でハンドル・アクセル/ブレーキで運転・ドアボタンで乗降', '◀▶ to steer · ACCELERATE / BRAKE to drive · DOOR at stops'],

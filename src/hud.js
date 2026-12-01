@@ -49,7 +49,8 @@ export class Hud {
     const s = g.stops[g.nextStop];
     if (s) {
       $('h-stop').textContent = s.name; $('h-stopjp').textContent = (document.documentElement.lang === 'en' ? '' : s.jp) + (s.terminus ? t('terminus') : '');
-      const dist = s.geom ? Math.max(0, -s.geom.along) : null;
+      const dist = g.distToStop(s);
+      $('h-stop').classList.toggle('long', s.name.length > 18);
       $('h-stopdist').innerHTML = dist !== null ? (dist > 1 ? t('hud.distShort', { d: Math.round(dist) }) : t('hud.arrived')) : '';
       $('h-waiting').textContent = s.waitingCount > 0 ? t('hud.waiting', { n: s.waitingCount }) : (s.terminus ? '' : t('hud.noone'));
       const late = g.time - s.due;
@@ -76,7 +77,7 @@ export class Hud {
     // nav
     const n = g.nav;
     if (n) {
-      $('h-navtext').textContent = n.text; $('h-navsub').textContent = n.sub || '';
+      $('h-navtext').innerHTML = n.text; $('h-navsub').textContent = n.sub || '';
       $('h-navdist').textContent = n.kind === 'end' ? '' : `${Math.round(n.dist)} m`;
       $('h-navicon').className = 'navicon nav-' + n.kind; $('h-navicon').textContent = n.kind === 'round' ? n.exit : '';
     }
@@ -110,12 +111,14 @@ export class Hud {
       tr.style.top = y1 + 'px';
       const y2 = y1 + tr.offsetHeight + 6;
       tc.style.top = y2 + 'px'; if (pause) pause.style.top = (y2 + tc.offsetHeight + 8) + 'px';
+      this.$('h-toasts').style.top = (y2 + tc.offsetHeight + 8 + (pause ? pause.offsetHeight + 6 : 0)) + 'px';
     } else if (shortLand) {
       // top row: next stop (left) and score bar (right); sat-nav centred below; pause under the score bar
       tr.style.top = '';
       const y = Math.max(tl.offsetTop + tl.offsetHeight, tr.offsetTop + tr.offsetHeight) + 6;
       tc.style.top = y + 'px'; if (pause) pause.style.top = (tr.offsetTop + tr.offsetHeight + 6) + 'px';
-    } else { tr.style.top = tc.style.top = ''; if (pause) pause.style.top = ''; }
+      this.$('h-toasts').style.top = (y + tc.offsetHeight + 6) + 'px';
+    } else { tr.style.top = tc.style.top = ''; if (pause) pause.style.top = ''; this.$('h-toasts').style.top = ''; }
   }
   minimap(g) {
     const c = this.$('h-map'), x = c.getContext('2d'), W = c.width, H = c.height;
