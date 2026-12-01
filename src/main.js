@@ -1,0 +1,266 @@
+import * as THREE from 'three';
+import { STAGES, BUSES } from './stages.js';
+import { Game } from './game.js';
+import { Hud } from './hud.js';
+import { Audio } from './audio.js';
+import * as TX from './textures.js';
+import * as V from './vehicles.js';
+import { BUS_SPECS } from './bus.js';
+
+// ---------- save data ----------
+const SAVE_KEY = 'londonTopDeck.v1';
+const save = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch { return {}; } })();
+save.stars ??= {}; save.best ??= {}; save.bus ??= 'modern-red';
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { } };
+const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
+const cleared = (no) => (save.stars[STAGES[no - 1]?.id] || 0) > 0;
+const stageUnlocked = (i) => i === 0 || cleared(i) || new URLSearchParams(location.search).has('unlock');
+const busUnlocked = (b) => !b.unlock || (b.unlock.stars && totalStars() >= b.unlock.stars) || (b.unlock.stage && cleared(b.unlock.stage)) || new URLSearchParams(location.search).has('unlock');
+
+// ---------- renderer / scene ----------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 3000);
+const hemi = new THREE.HemisphereLight(0xe6eef6, 0x5d584f, 1.55); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d8, 1.6); sun.position.set(-0.6, 1, 0.35); scene.add(sun);
+const skyMat = new THREE.MeshBasicMaterial({ map: TX.skyTexture(false), side: THREE.BackSide, fog: false, depthWrite: false });
+const sky = new THREE.Mesh(new THREE.SphereGeometry(2500, 32, 16), skyMat); scene.add(sky);
+scene.fog = new THREE.Fog(0xc9d3da, 120, 1300);
+// rain streaks around the camera
+const rainGeo = new THREE.BufferGeometry(); const RN = 1400; const rainPos = new Float32Array(RN * 6);
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xaabbc8, transparent: true, opacity: 0.45 }));
+rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+for (let i = 0; i < RN; i++) { rainPos[i * 6] = (Math.random() - 0.5) * 60; rainPos[i * 6 + 1] = Math.random() * 30; rainPos[i * 6 + 2] = (Math.random() - 0.5) * 60; }
+function setWeather(isRain) {
+  rain.visible = isRain;
+  skyMat.map = TX.skyTexture(isRain); skyMat.needsUpdate = true;
+  scene.fog.color.setHex(isRain ? 0x8e979c : 0xc9d3da); scene.fog.near = isRain ? 40 : 120; scene.fog.far = isRain ? 650 : 1300;
+  hemi.intensity = isRain ? 1.1 : 1.55; sun.intensity = isRain ? 0.5 : 1.6;
+}
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 1 ? 85 : 72; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const audio = new Audio();
+const hud = new Hud(document.getElementById('hud'));
+let game = null, paused = false, state = 'menu';
+
+// ---------- input ----------
+const keys = new Set();
+const inp = { throttle: false, brake: false, left: false, right: false, door: false, reverseToggle: false };
+const touch = { throttle: false, brake: false, left: false, right: false };
+addEventListener('keydown', (e) => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+  if (e.repeat) return;
+  keys.add(e.code);
+  if (state !== 'play') return;
+  if (e.code === 'Space' || e.code === 'Enter') inp.door = true;
+  if (e.code === 'KeyR') inp.reverseToggle = true;
+  if (e.code === 'KeyH') audio.horn();
+  if (e.code === 'KeyC') { game.bus.look.yaw = 0; game.bus.look.pitch = -0.06; }
+  if (e.code === 'KeyM') { audio.setMuted(!audio.muted); hud.toast(audio.muted ? '消音' : 'サウンドON'); }
+  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => { keys.clear(); if (state === 'play' && !paused) togglePause(); });
+// mouse / touch look
+let drag = null;
+canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', (e) => {
+  if (!drag || drag.id !== e.pointerId || !game) return;
+  const k = 0.0045 * (e.pointerType === 'touch' ? 1.3 : 1);
+  game.bus.look.yaw = Math.max(-2.8, Math.min(2.8, game.bus.look.yaw - (e.clientX - drag.x) * k));
+  game.bus.look.pitch = Math.max(-0.8, Math.min(0.6, game.bus.look.pitch - (e.clientY - drag.y) * k));
+  drag.x = e.clientX; drag.y = e.clientY;
+});
+canvas.addEventListener('pointerup', () => drag = null);
+canvas.addEventListener('dblclick', () => { if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.06; } });
+// touch buttons
+document.querySelectorAll('[data-t]').forEach(btn => {
+  const k = btn.dataset.t;
+  const on = (e) => { e.preventDefault(); if (k === 'door') inp.door = true; else if (k === 'rev') inp.reverseToggle = true; else touch[k] = true; btn.classList.add('on'); };
+  const off = (e) => { e.preventDefault(); if (k in touch) touch[k] = false; btn.classList.remove('on'); };
+  btn.addEventListener('pointerdown', on); btn.addEventListener('pointerup', off); btn.addEventListener('pointerleave', off); btn.addEventListener('pointercancel', off);
+});
+function gamepad() {
+  const gp = navigator.getGamepads?.()[0]; if (!gp) return null;
+  return { steerAxis: Math.abs(gp.axes[0]) > 0.08 ? -gp.axes[0] : 0, throttleAxis: gp.buttons[7]?.value || 0, brakeAxis: gp.buttons[6]?.value || 0, door: gp.buttons[0]?.pressed, rev: gp.buttons[3]?.pressed };
+}
+let gpPrev = {};
+function readInput() {
+  inp.throttle = keys.has('ArrowUp') || keys.has('KeyW') || touch.throttle;
+  inp.brake = keys.has('ArrowDown') || keys.has('KeyS') || touch.brake;
+  inp.left = keys.has('ArrowLeft') || keys.has('KeyA') || touch.left;
+  inp.right = keys.has('ArrowRight') || keys.has('KeyD') || touch.right;
+  inp.steerAxis = 0; inp.throttleAxis = undefined; inp.brakeAxis = undefined;
+  const gp = gamepad();
+  if (gp) {
+    inp.steerAxis = gp.steerAxis;
+    if (gp.throttleAxis > 0.05) { inp.throttle = true; inp.throttleAxis = gp.throttleAxis; }
+    if (gp.brakeAxis > 0.05) { inp.brake = true; inp.brakeAxis = gp.brakeAxis; }
+    if (gp.door && !gpPrev.door) inp.door = true; if (gp.rev && !gpPrev.rev) inp.reverseToggle = true; gpPrev = gp;
+  }
+}
+
+// ---------- screens ----------
+const $ = (id) => document.getElementById(id);
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id); }
+function renderStages() {
+  const list = $('stage-list'); list.innerHTML = '';
+  STAGES.forEach((s, i) => {
+    const unlocked = stageUnlocked(i), stars = save.stars[s.id] || 0;
+    const el = document.createElement('button'); el.className = 'stage-card' + (unlocked ? '' : ' locked');
+    el.innerHTML = `<div class="sc-no">STAGE ${s.no}</div><div class="sc-route">${s.routeNo}</div><div class="sc-name">${s.name}</div><div class="sc-sub">${s.subtitle}</div>
+      <div class="sc-stars">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></div>${save.best[s.id] ? `<div class="sc-best">BEST ${save.best[s.id]}</div>` : ''}${unlocked ? '' : '<div class="sc-lock">🔒 前のステージをクリア</div>'}`;
+    if (unlocked) el.onclick = () => startStage(s);
+    list.appendChild(el);
+  });
+  $('total-stars').textContent = totalStars();
+  const b = BUSES.find(b => b.id === save.bus) || BUSES[0];
+  $('cur-bus').textContent = b.name;
+}
+// garage with a 3D turntable
+let garage = null;
+function openGarage() {
+  show('garage-screen');
+  if (!garage) {
+    const r = new THREE.WebGLRenderer({ canvas: $('garage-canvas'), antialias: true, alpha: true });
+    r.outputColorSpace = THREE.SRGBColorSpace; r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x666655, 1.8)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(3, 5, 4); sc.add(d);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 48), new THREE.MeshLambertMaterial({ color: 0x3a3d42 })); floor.rotation.x = -Math.PI / 2; sc.add(floor);
+    const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 100); cam.position.set(11, 4.2, 12); cam.lookAt(0, 1.9, 0);
+    garage = { r, sc, cam, model: null, sel: save.bus };
+  }
+  const list = $('bus-list'); list.innerHTML = '';
+  for (const b of BUSES) {
+    const ok = busUnlocked(b);
+    const el = document.createElement('button'); el.className = 'bus-card' + (ok ? '' : ' locked') + (b.id === save.bus ? ' sel' : '');
+    const sp = BUS_SPECS[b.type];
+    el.innerHTML = `<div class="bc-name">${b.name}</div><div class="bc-desc">${b.desc}</div><div class="bc-spec">全長 ${sp.length}m ・ 定員 ${sp.capacity} ・ 最高 ${Math.round(sp.maxSpeed * 2.237)}mph</div>${ok ? '' : `<div class="bc-lock">🔒 ${b.unlock.text}</div>`}`;
+    el.onclick = () => { garage.sel = b.id; if (ok) { save.bus = b.id; persist(); } openGarage(); };
+    list.appendChild(el);
+  }
+  showGarageModel(garage.sel);
+}
+function showGarageModel(id) {
+  const b = BUSES.find(x => x.id === id);
+  if (garage.model) garage.sc.remove(garage.model);
+  garage.model = V.createBusModel(b.type, b.livery, { route: '11', destination: 'TRAFALGAR SQ' });
+  garage.sc.add(garage.model);
+  $('garage-name').textContent = b.name + (busUnlocked(b) ? '' : '（未獲得）');
+}
+function garageLoop() {
+  if (state === 'garage' && garage) {
+    const c = $('garage-canvas'); const w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== Math.floor(w * garage.r.getPixelRatio())) { garage.r.setSize(w, h, false); garage.cam.aspect = w / h; garage.cam.updateProjectionMatrix(); }
+    if (garage.model) garage.model.rotation.y += 0.006;
+    garage.r.render(garage.sc, garage.cam);
+  }
+}
+
+async function startStage(stage) {
+  audio.start();
+  show('loading-screen'); state = 'loading';
+  $('loading-title').textContent = `STAGE ${stage.no}  ${stage.name}`;
+  $('loading-sub').textContent = stage.subtitle;
+  await new Promise(r => setTimeout(r, 30));
+  if (game) { game.dispose(); game = null; }
+  const busDef = BUSES.find(b => b.id === save.bus && busUnlocked(b)) || BUSES[0];
+  const g = new Game({ stage, busDef, scene, audio, hud, weatherCtl: setWeather });
+  const forced = new URLSearchParams(location.search).get('rain');
+  await g.init(stage.events.rain >= 1 ? true : forced === '1' ? true : undefined);
+  game = g;
+  setWeather(game.rain);
+  game.onFinish = (res) => setTimeout(() => showResults(stage, res), 1500);
+  // briefing
+  $('brief-title').textContent = `STAGE ${stage.no} ・ ルート ${stage.routeNo}  ${stage.name}`;
+  $('brief-sub').textContent = stage.subtitle;
+  $('brief-stops').innerHTML = game.stops.map((s, i) => `<li><b>${s.name}</b> ${s.jp}${s.terminus ? '（終点）' : ''}</li>`).join('');
+  $('brief-bus').textContent = busDef.name;
+  $('brief-weather').textContent = game.rain ? '雨' : '曇り時々晴れ';
+  show('brief-screen'); state = 'brief';
+  renderer.compile(scene, camera);
+}
+function beginDriving() { show('hud-screen'); state = 'play'; paused = false; hud.toast('Spaceでドア開閉 ・ 矢印キーで運転', 'info'); }
+function togglePause() {
+  if (state !== 'play') return; paused = !paused;
+  $('pause-screen').classList.toggle('hidden', !paused);
+}
+function showResults(stage, res) {
+  state = 'result';
+  const prevStars = save.stars[stage.id] || 0;
+  const unlockedBefore = BUSES.filter(busUnlocked).map(b => b.id);
+  save.stars[stage.id] = Math.max(prevStars, res.stars);
+  save.best[stage.id] = Math.max(save.best[stage.id] || 0, res.score);
+  persist();
+  const newBuses = BUSES.filter(b => busUnlocked(b) && !unlockedBefore.includes(b.id));
+  $('res-title').textContent = `STAGE ${stage.no} クリア！`;
+  $('res-stars').innerHTML = '★'.repeat(res.stars) + `<span>${'★'.repeat(3 - res.stars)}</span>`;
+  $('res-score').textContent = res.score;
+  $('res-missions').innerHTML = res.missions.map(m => `<li class="${m.ok ? 'ok' : ''}">${m.ok ? '★' : '☆'} ${m.text}</li>`).join('');
+  $('res-detail').innerHTML = `運行時間 ${Math.floor(res.time / 60)}分${Math.round(res.time % 60)}秒 ・ 満足度ボーナス +${res.bonus}<br>信号無視 ${res.violations.red} ・ 衝突 ${res.violations.crash} ・ 人身 ${res.violations.ped}`;
+  $('res-unlock').innerHTML = newBuses.map(b => `<div class="unlock">🚌 新しいバスを獲得！ <b>${b.name}</b></div>`).join('') + (STAGES[stage.no] && prevStars === 0 && res.stars > 0 ? `<div class="unlock">🗺 STAGE ${stage.no + 1}「${STAGES[stage.no].name}」が解放されました</div>` : '');
+  $('res-next').classList.toggle('hidden', !STAGES[stage.no] || !stageUnlocked(stage.no));
+  $('res-next').onclick = () => startStage(STAGES[stage.no]);
+  $('res-retry').onclick = () => startStage(stage);
+  show('result-screen');
+}
+
+$('btn-start').onclick = () => { audio.start(); renderStages(); show('stage-screen'); state = 'menu'; };
+$('btn-garage').onclick = () => { state = 'garage'; openGarage(); };
+$('btn-garage-back').onclick = () => { state = 'menu'; renderStages(); show('stage-screen'); };
+$('btn-help').onclick = () => show('help-screen');
+$('btn-help-back').onclick = () => show('title-screen');
+$('btn-go').onclick = beginDriving;
+$('btn-resume').onclick = togglePause;
+$('btn-quit').onclick = () => { paused = false; $('pause-screen').classList.add('hidden'); state = 'menu'; renderStages(); show('stage-screen'); };
+$('btn-res-menu').onclick = () => { renderStages(); show('stage-screen'); state = 'menu'; };
+$('btn-pause').onclick = togglePause;
+if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+
+// ---------- loop ----------
+let last = performance.now();
+let menuT = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (state === 'garage') { garageLoop(); return; }
+  if (!game) { renderer.setClearColor(0x1b2530); renderer.clear(); return; }
+  if (state === 'play' && !paused) {
+    readInput();
+    game.update(dt, inp);
+    inp.door = false; inp.reverseToggle = false;
+    hud.update(game);
+  } else if (state === 'brief') {
+    // slow look-around while reading the briefing
+    menuT += dt; game.bus.look.yaw = Math.sin(menuT * 0.3) * 0.5; game.city.update(dt, menuT);
+  }
+  if (state === 'result' || (state === 'play' && paused)) { /* frozen */ }
+  game.bus.sync(dt, camera);
+  game.bus.rainOnGlass(dt, game.rain ? 1 : 0); game.bus.updateFx(dt);
+  sky.position.copy(game.bus.group.position);
+  if (rain.visible) {
+    const p = game.bus.group.position;
+    for (let i = 0; i < RN; i++) {
+      let y = rainPos[i * 6 + 1] - dt * 22; let x = rainPos[i * 6], z = rainPos[i * 6 + 2];
+      if (y < 0) { y = 25 + Math.random() * 5; x = p.x + (Math.random() - 0.5) * 60; z = p.z + (Math.random() - 0.5) * 60; }
+      rainPos[i * 6] = x; rainPos[i * 6 + 1] = y; rainPos[i * 6 + 2] = z; rainPos[i * 6 + 3] = x; rainPos[i * 6 + 4] = y + 0.7; rainPos[i * 6 + 5] = z;
+    }
+    rainGeo.attributes.position.needsUpdate = true;
+  }
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(frame);
+show('title-screen');
+// test hooks
+window.__game = () => game; window.__startStage = (i) => startStage(STAGES[i]); window.__begin = beginDriving; window.__inp = inp; window.__keys = keys; window.__cam = camera; window.__scene = scene; window.__THREE = THREE; window.__renderer = renderer;
+// fixed-step simulation for automated tests: __sim(seconds, controlFn(game) -> input)
+window.__sim = (sec, ctl, dt = 1 / 30) => {
+  const g = game; let t = 0;
+  while (t < sec && !g.finished) { const i = Object.assign({ throttle: false, brake: false, left: false, right: false, door: false, reverseToggle: false }, ctl ? ctl(g) : {}); g.update(dt, i); t += dt; }
+  hud.update(g); g.bus.sync(dt, camera);
+  return { t: g.time, leg: g.leg, next: g.nextStop, score: Math.round(g.score), sat: Math.round(g.sat), pax: g.pax.length, v: +g.bus.v.toFixed(2), finished: g.finished };
+};

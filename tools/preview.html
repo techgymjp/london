@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Model preview</title>
+<style>html,body{margin:0;height:100%;background:#9fb3c4;overflow:hidden}#info{position:fixed;left:8px;top:8px;font:12px monospace;color:#000;background:#fff8;padding:4px}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+</head><body><div id="info"></div>
+<script type="module">
+// Usage: tools/preview.html?mod=landmarks&fn=createShard&args=[...]&az=40&el=20&dist=1.6
+import * as THREE from 'three';
+const q = new URLSearchParams(location.search);
+const mod = await import(`../src/${q.get('mod')}.js`);
+const args = JSON.parse(q.get('args') || '[]');
+const obj = mod[q.get('fn')](...args);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(1);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xa9bccb);
+scene.add(new THREE.HemisphereLight(0xe8eef5, 0x5a554e, 1.6));
+const sun = new THREE.DirectionalLight(0xfff1dc, 1.6); sun.position.set(-0.6, 1, 0.4); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshLambertMaterial({ color: 0x777a70 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; scene.add(ground);
+scene.add(obj);
+const box = new THREE.Box3().setFromObject(obj); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
+const r = size.length() * 0.5 * parseFloat(q.get('dist') || '1.6');
+const az = THREE.MathUtils.degToRad(parseFloat(q.get('az') || '35')), el = THREE.MathUtils.degToRad(parseFloat(q.get('el') || '20'));
+const cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 10000);
+cam.position.set(c.x + r * Math.sin(az) * Math.cos(el), c.y + r * Math.sin(el), c.z + r * Math.cos(az) * Math.cos(el));
+cam.lookAt(c);
+let calls = 0; obj.traverse(o => { if (o.isMesh) calls++; });
+document.getElementById('info').textContent = `size ${size.x.toFixed(1)} x ${size.y.toFixed(1)} x ${size.z.toFixed(1)} | meshes ${calls}`;
+let t = 0; function loop() { t += 1 / 60; obj.traverse(o => o.userData.update && o.userData.update(1 / 60, t)); renderer.render(scene, cam); requestAnimationFrame(loop); }
+loop(); window.__ready = true;
+</script></body></html>
