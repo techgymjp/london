@@ -7,7 +7,7 @@ import * as TX from './textures.js';
 import * as V from './vehicles.js';
 import { BUS_SPECS } from './bus.js';
 import { Music } from './music.js';
-import { t, tr, lang, setLang, applyStatic, onLang } from './i18n.js';
+import { t, tr, lang, setLang, applyStatic, onLang, setTouchMode } from './i18n.js';
 import { Ads, isNativeApp } from './ads.js';
 const CapApp = window.Capacitor?.Plugins?.App, CapShare = window.Capacitor?.Plugins?.Share;
 const SHARE_URL = 'https://techgym.jp/column/claude-code-game-london/'; // the URL shared from the results screen (web and app)
@@ -249,7 +249,7 @@ async function startStage(stage) {
   show('brief-screen'); state = 'brief';
   renderer.compile(scene, camera);
 }
-function beginDriving() { music.play('drive', { volume: 0.55 }); if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; } show('hud-screen'); state = 'play'; paused = false; hud.toast(t(document.body.classList.contains('touch') ? 'msg.startTouch' : 'msg.start'), 'info'); }
+function beginDriving() { music.play('drive', { volume: 0.55 }); if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; } show('hud-screen'); state = 'play'; paused = false; hud.toast(t('msg.start'), 'info'); }
 function togglePause() {
   if (state !== 'play') return; paused = !paused;
   Ads.setBanner(paused);
@@ -362,6 +362,7 @@ $('btn-res-menu').onclick = () => withAd(() => { music.play('menu'); renderStage
 $('btn-pause').onclick = togglePause;
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 if (isNativeApp) document.body.classList.add('touch', 'app');
+setTouchMode(document.body.classList.contains('touch'));
 
 // ---------- loop ----------
 let last = performance.now();

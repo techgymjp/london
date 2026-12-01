@@ -78,6 +78,14 @@ const D = {
   't.doorBtn': ['ドア', 'DOOR'], 't.door': ['ドア開閉（バス停で停止中）', 'Open / close doors (stopped at a bus stop)'],
   't.revBtn': ['R / ブレーキ長押し', 'R / hold BRAKE'], 't.rev': ['停止中に前進・後退を切り替え', 'Switch forward / reverse when stopped'],
   't.dragBtn': ['画面をドラッグ', 'Drag the screen'], 't.drag': ['見回す（離すと正面に戻る）', 'Look around (returns to the front when released)'], 't.pause': ['ポーズ', 'Pause'],
+  // touch variants (button names instead of keys)
+  'msg.start.touch': ['◀▶でハンドル・アクセル/ブレーキで運転・バス停ではドアのスイッチで乗降', '◀▶ steer · ACCELERATE / BRAKE · use the door switch at stops'],
+  'msg.revAuto.touch': ['バック（R）に入りました。ブレーキでバック、止まってからアクセルで前進', 'Reverse engaged. BRAKE backs up; stop, then ACCELERATE to drive'],
+  'msg.stuckRev.touch': ['ブレーキボタンでバックして離れましょう', 'Hold BRAKE to back away'],
+  'msg.stuck.touch': ['動けない時はブレーキを長押しでバック（またはRボタン）', 'Stuck? Hold BRAKE to reverse (or tap R)'],
+  'msg.hurry.touch': ['そろそろ発車しましょう（スイッチの「閉」でドアを閉める）', 'Time to go! (tap CLOSE on the door switch)'],
+  'msg.boarded.touch': ['乗車{on}人・降車{off}人 — スイッチの「閉」でドアを閉めて発車', '{on} on, {off} off — tap CLOSE on the door switch and go'],
+  'hud.doorDone.touch': ['ドア 開・「閉」で閉める', 'Doors open · tap CLOSE'],
   'msg.start': ['Spaceでドア開閉 ・ 矢印キーで運転', 'Space opens/closes doors · arrow keys to drive'],
   'msg.taxi': ['タクシーの割り込み！ブレーキ！', 'A taxi cut in! Brake!'], 'msg.rev': ['リバース（R）', 'Reverse (R)'], 'msg.drive': ['ドライブ（D）', 'Drive (D)'], 'msg.stopFirst': ['停止してから切り替えてください', 'Stop before changing gear'],
   'msg.revAuto': ['バック（R）に入りました。↓でバック、止まってから↑で前進', 'Reverse engaged. ↓ to back up, stop then ↑ to drive'],
@@ -104,8 +112,11 @@ const D = {
   'msg.rain': ['雨が降ってきた！路面が滑りやすい（ブレーキ距離が伸びます）', "It's started to rain! Roads are slippery (longer braking)"],
   'msg.mute': ['消音', 'Muted'], 'msg.sound': ['サウンドON', 'Sound on'],
 };
+// touch devices / the Android app: use the ".touch" variant of a message when there is one
+let touchMode = false;
+export function setTouchMode(on) { touchMode = on; }
 export function t(key, vars = {}) {
-  const e = D[key]; let s = e ? (lang === 'en' ? e[1] : e[0]) : key;
+  const e = (touchMode && D[key + '.touch']) || D[key]; let s = e ? (lang === 'en' ? e[1] : e[0]) : key;
   for (const [k, v] of Object.entries(vars)) s = s.split('{' + k + '}').join(v);
   return s;
 }
