@@ -202,7 +202,7 @@ export class Bus {
       }
     }
     // our own seat is taken by the player (front-left, window)
-    for (const s of this.seats) if (s.row === 0) s.taken = true; // keep the front row clear for the view
+    for (const s of this.seats) if (s.row === 0 || (s.row === 1 && s.side < 0)) s.taken = true; // keep the seats around the viewer clear
     // stairwell railing
     if (this.type === 'modern' || this.type === 'special') {
       const z0 = zF + 0.95 + pitchS * 2 - 0.3, z1 = zF + 0.95 + pitchS * 3 + 0.3;

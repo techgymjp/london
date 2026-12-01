@@ -297,7 +297,7 @@ function frame(now) {
     menuT += dt; game.bus.look.yaw = Math.sin(menuT * 0.3) * 0.5; game.city.update(dt, menuT);
   }
   if (state === 'result' || (state === 'play' && paused)) { /* frozen */ }
-  if (!drag && state === 'play') { const L = game.bus.look, k = Math.min(1, dt * 1.8); L.yaw += (0 - L.yaw) * k; L.pitch += (-0.1 - L.pitch) * k; }
+  if (!drag && state === 'play' && !paused) { const L = game.bus.look, k = Math.min(1, dt * 1.8); L.yaw += (0 - L.yaw) * k; L.pitch += (-0.1 - L.pitch) * k; }
   game.bus.sync(dt, camera);
   game.bus.rainOnGlass(dt, game.rain ? 1 : 0); game.bus.updateFx(dt);
   sky.position.copy(game.bus.group.position);
