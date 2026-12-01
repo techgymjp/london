@@ -332,3 +332,4 @@ body.touch .touchpad .door-lever .dl-zone { font-size: min(18px, 4.6vw); }
 @keyframes bpPulse { 50% { box-shadow: 0 0 26px 8px rgba(255, 59, 70, 0.7); transform: translate(-50%, -50%) scale(1.03); } }
 @media (orientation: landscape) and (max-height: 500px) { .boarding .hud-tc { visibility: hidden; } .boardpanel { top: 102px; transform: translateX(-50%); padding: 5px 14px; } .boardpanel.bp-done { animation-name: bpPulseL; } .bp-sub { margin-top: 4px; font-size: 13px; } .bp-title { font-size: 18px; } .bp-lines { font-size: 16px; margin: 4px 0; } .boardpanel.bp-done .bp-lines { font-size: 20px; } }
 @keyframes bpPulseL { 50% { box-shadow: 0 0 26px 8px rgba(255, 59, 70, 0.7); } }
+.revhelp { margin: 4px 0 10px; padding-left: 1.4em; text-align: left; line-height: 1.55; font-size: 14px; } .revhelp li { margin: 3px 0; }

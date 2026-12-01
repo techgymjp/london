@@ -19,6 +19,25 @@ const D = {
   'k.throttle': ['アクセル', 'Accelerate'], 'k.door2': ['ドア', 'DOOR'], 'k.brake': ['ブレーキ', 'Brake'], 'k.steer': ['ハンドル', 'Steer'], 'k.door': ['ドア開閉', 'Open / close doors'],
   'k.reverse': ['バック（↑で前進に戻る）／ R キーでも切替', 'Reverse (↑ to go forward again) / R also toggles'], 'k.reverseKey': ['↓ 長押し（停止中）', 'Hold ↓ (when stopped)'],
   'k.look': ['見回す（Cで正面）', 'Look around (C = straight ahead)'], 'k.mouse': ['マウスドラッグ', 'Mouse drag'], 'k.misc': ['クラクション / 消音 / BGM切替 / ポーズ', 'Horn / mute / music / pause'],
+  'help.revTitle': ['バックのしかた（縁石に引っかかったら）', 'Reversing (stuck on a kerb?)'],
+  'help.rev': [
+    `<li>まず<b>ブレーキでバスを完全に止める</b>（0 mph）。走行中は切り替わりません。</li>
+<li><b>Rキーを1回押す</b>と速度表示の「D」が「R」に。<b>↑（アクセル）でバック</b>、↓で止まる。もう一度Rで前進に戻る。</li>
+<li>または停止中に<b>↓を長押し</b>（約0.5秒）で自動的にバックに入り、押している間バック。止まってから↑で前進。</li>
+<li>縁石から少し離れたら、ハンドルで向きを直して前進しましょう。事故の時は「数秒前に戻る」も使えます。</li>`,
+    `<li>First <b>bring the bus to a complete stop</b> (0 mph). You can't change gear while moving.</li>
+<li><b>Press R once</b>: the "D" by the speedo turns to "R". <b>↑ backs up</b>, ↓ stops. Press R again to drive forward.</li>
+<li>Or <b>hold ↓</b> (about 0.5 s) while stopped: reverse engages automatically and the bus backs up while you hold it. Stop, then ↑ to drive.</li>
+<li>Once clear of the kerb, straighten up and drive on. After a crash you can also rewind a few seconds.</li>`],
+  'help.rev.touch': [
+    `<li>まず<b>ブレーキでバスを完全に止める</b>（0 mph）。走行中は切り替わりません。</li>
+<li><b>「R」を1回タップ</b>（長押し不要）すると速度表示の「D」が「R」に。<b>「アクセル」でバック</b>、「ブレーキ」で止まる。もう一度「R」で前進に戻る。</li>
+<li>または停止中に<b>「ブレーキ」を長押し</b>（約0.5秒）で自動的にバックに入り、押している間バック。止まってから「アクセル」で前進。</li>
+<li>縁石から少し離れたら、◀▶で向きを直して前進しましょう。事故の時は「数秒前に戻る」も使えます。</li>`,
+    `<li>First <b>bring the bus to a complete stop</b> (0 mph). You can't change gear while moving.</li>
+<li><b>Tap R once</b> (no need to hold): the "D" by the speedo turns to "R". <b>ACCELERATE backs up</b>, BRAKE stops. Tap R again to drive forward.</li>
+<li>Or <b>hold BRAKE</b> (about 0.5 s) while stopped: reverse engages automatically and the bus backs up while you hold it. Stop, then ACCELERATE to drive.</li>
+<li>Once clear of the kerb, straighten up with ◀ ▶ and drive on. After a crash you can also rewind a few seconds.</li>`],
   'help.list': [
     `<li><b>左側通行</b>。ロンドン中心部は<b>20mph制限</b>。</li>
 <li>バス停の<b>黄色い枠</b>にピッタリ止め、<b>縁石に寄せて</b>ドアを開ける。停車精度が点数になります。</li>
@@ -79,7 +98,7 @@ const D = {
   'k.touch': ['◀ ▶：ハンドル ／ アクセル・ブレーキ ／ ドア：ドア開閉 ／ ブレーキ長押し（停止中）：バック ／ 画面をドラッグ：見回す ／ II：ポーズ', '◀ ▶ steer / ACCELERATE · BRAKE / DOOR opens/closes / hold BRAKE when stopped to reverse / drag the screen to look around / II pause'],
   't.steer': ['ハンドル', 'Steer'], 't.accelBtn': ['アクセル', 'ACCELERATE'], 't.accel': ['加速', 'Speed up'], 't.brakeBtn': ['ブレーキ', 'BRAKE'], 't.brake': ['減速・停止', 'Slow down / stop'],
   't.doorBtn': ['ドア', 'DOOR'], 't.door': ['ドア開閉（バス停で停止中）', 'Open / close doors (stopped at a bus stop)'],
-  't.revBtn': ['R / ブレーキ長押し', 'R / hold BRAKE'], 't.rev': ['停止中に前進・後退を切り替え', 'Switch forward / reverse when stopped'],
+  't.revBtn': ['R / ブレーキ長押し', 'R / hold BRAKE'], 't.rev': ['停止中にタップで前進・後退を切替（下の説明参照）', 'Tap when stopped to switch forward / reverse (see below)'],
   't.dragBtn': ['画面をドラッグ', 'Drag the screen'], 't.drag': ['見回す（離すと正面に戻る）', 'Look around (returns to the front when released)'], 't.pause': ['ポーズ', 'Pause'],
   // touch variants (button names instead of keys)
   'msg.start.touch': ['◀▶でハンドル・アクセル/ブレーキで運転・バス停ではドアのスイッチで乗降', '◀▶ steer · ACCELERATE / BRAKE · use the door switch at stops'],

@@ -362,7 +362,7 @@ $('btn-res-menu').onclick = () => withAd(() => { music.play('menu'); renderStage
 $('btn-pause').onclick = togglePause;
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 if (isNativeApp) document.body.classList.add('touch', 'app');
-setTouchMode(document.body.classList.contains('touch'));
+setTouchMode(document.body.classList.contains('touch')); applyStatic();
 
 // ---------- loop ----------
 let last = performance.now();
