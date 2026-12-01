@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { STAGES, BUSES } from './stages.js';
+import { STAGES, BUSES, LANDMARK_INFO } from './stages.js';
 import { Game } from './game.js';
 import { Hud } from './hud.js';
 import { Audio } from './audio.js';
@@ -174,6 +174,47 @@ function garageLoop() {
   }
 }
 
+// ---------- 名所図鑑 (landmark gallery) ----------
+let gallery = null;
+async function openGallery() {
+  state = 'gallery'; show('gallery-screen');
+  if (!gallery) {
+    const r = new THREE.WebGLRenderer({ canvas: $('gallery-canvas'), antialias: true, alpha: true });
+    r.outputColorSpace = THREE.SRGBColorSpace; r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xe8eef5, 0x5a554e, 1.7)); const d = new THREE.DirectionalLight(0xfff1dc, 1.7); d.position.set(-0.6, 1, 0.8); sc.add(d);
+    sc.fog = new THREE.Fog(0x8fa3b5, 600, 2400);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(400, 64), new THREE.MeshLambertMaterial({ color: 0x8d8a82 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.05; sc.add(floor);
+    const cam = new THREE.PerspectiveCamera(40, 1, 0.5, 5000);
+    gallery = { r, sc, cam, model: null, sel: 0, angle: 0.6, dist: 100, target: new THREE.Vector3(), mods: {} };
+  }
+  const list = $('gallery-list'); list.innerHTML = '';
+  LANDMARK_INFO.forEach((l, i) => {
+    const el = document.createElement('button'); el.className = 'lm-card' + (i === gallery.sel ? ' sel' : '');
+    el.innerHTML = `<div class="bc-name">${i + 1}. ${l.jp}</div><div class="lm-en">${l.en}</div><div class="lm-st">ステージ ${l.stages.join('・')}</div>`;
+    el.onclick = () => { gallery.sel = i; openGallery(); };
+    list.appendChild(el);
+  });
+  const info = LANDMARK_INFO[gallery.sel];
+  $('gallery-name').textContent = info.jp; $('gallery-desc').textContent = info.desc;
+  if (gallery.model) { gallery.sc.remove(gallery.model); gallery.model = null; }
+  try {
+    gallery.mods[info.mod] = gallery.mods[info.mod] || await import(`./${info.mod}.js`);
+    const m = gallery.mods[info.mod][info.fn](...(info.args || []));
+    const box = new THREE.Box3().setFromObject(m); const size = box.getSize(new THREE.Vector3()); box.getCenter(gallery.target);
+    gallery.dist = Math.max(size.x * 0.9, size.y * 1.6, size.z * 0.9) + 8; gallery.model = m; gallery.sc.add(m);
+  } catch (e) { $('gallery-desc').textContent = info.desc + '（読み込みに失敗しました）'; }
+}
+function galleryLoop(dt) {
+  const G = gallery; if (!G) return;
+  const c = $('gallery-canvas'); const w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.floor(w * G.r.getPixelRatio())) { G.r.setSize(w, h, false); G.cam.aspect = w / h; G.cam.updateProjectionMatrix(); }
+  G.angle += dt * 0.25;
+  G.cam.position.set(G.target.x + Math.sin(G.angle) * G.dist, G.target.y + G.dist * 0.28, G.target.z + Math.cos(G.angle) * G.dist);
+  G.cam.lookAt(G.target);
+  G.model?.traverse(o => o.userData.update?.(dt, performance.now() / 1000));
+  G.r.render(G.sc, G.cam);
+}
+
 async function startStage(stage) {
   startAudio();
   show('loading-screen'); state = 'loading';
@@ -225,6 +266,8 @@ function showResults(stage, res) {
 
 $('btn-start').onclick = () => { startAudio(); music.play('menu'); renderStages(); show('stage-screen'); state = 'menu'; };
 $('btn-garage').onclick = () => { state = 'garage'; openGarage(); };
+$('btn-gallery').onclick = () => openGallery();
+$('btn-gallery-back').onclick = () => { state = 'menu'; renderStages(); show('stage-screen'); };
 $('btn-garage-back').onclick = () => { state = 'menu'; renderStages(); show('stage-screen'); };
 $('btn-help').onclick = () => show('help-screen');
 $('btn-help-back').onclick = () => show('title-screen');
@@ -242,6 +285,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (state === 'garage') { garageLoop(); return; }
+  if (state === 'gallery') { galleryLoop(dt); return; }
   if (!game) { renderer.setClearColor(0x1b2530); renderer.clear(); return; }
   if (state === 'play' && !paused) {
     readInput();

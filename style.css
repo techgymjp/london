@@ -40,7 +40,7 @@ ul, ol { padding-left: 20px; margin: 6px 0; } li { margin: 4px 0; line-height: 1
 .garage-body { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
 @media (max-width: 800px) { .garage-body { grid-template-columns: 1fr; } }
 .garage-view { position: relative; background: radial-gradient(ellipse at 50% 40%, #5a6a7a, #20262d); border-radius: 12px; min-height: 320px; }
-#garage-canvas { width: 100%; height: 100%; min-height: 320px; display: block; }
+#garage-canvas, #gallery-canvas { width: 100%; height: 100%; min-height: 320px; display: block; }
 .garage-name { position: absolute; left: 14px; bottom: 10px; font-weight: 700; font-size: 1.2rem; text-shadow: 0 2px 6px #000; }
 .bus-list { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow: auto; }
 .bus-card { text-align: left; border-radius: 10px; }
@@ -123,3 +123,7 @@ body.touch .hud-bl { bottom: 100px; } body.touch .minimap { width: 120px; height
 }
 
 button:disabled { opacity: 0.6; cursor: wait; }
+.gallery-desc { position: absolute; left: 14px; right: 14px; top: 10px; font-size: 0.85rem; background: rgba(0,0,0,0.45); padding: 6px 10px; border-radius: 8px; }
+.lm-card { text-align: left; border-radius: 10px; padding: 8px 12px; }
+.lm-card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.lm-card .lm-en { font-size: 0.75rem; opacity: 0.7; } .lm-card .lm-st { font-size: 0.72rem; color: var(--accent); }

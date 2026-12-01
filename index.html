@@ -60,7 +60,7 @@
 
 <section id="stage-screen" class="screen hidden">
   <div class="panel wide">
-    <div class="ss-head"><h2>路線を選ぶ</h2><div class="ss-meta">★ <b id="total-stars">0</b> ・ 車両: <b id="cur-bus"></b> <button id="btn-garage">車庫（バスコレクション）</button></div></div>
+    <div class="ss-head"><h2>路線を選ぶ</h2><div class="ss-meta">★ <b id="total-stars">0</b> ・ 車両: <b id="cur-bus"></b> <button id="btn-garage">車庫（バスコレクション）</button> <button id="btn-gallery">名所図鑑</button></div></div>
     <div id="stage-list" class="stage-list"></div>
     <p class="small">ステージをクリアすると次の路線が解放。ミッション（★）を集めると新しいバスを獲得できます。</p>
   </div>
@@ -72,6 +72,16 @@
     <div class="garage-body">
       <div class="garage-view"><canvas id="garage-canvas"></canvas><div id="garage-name" class="garage-name"></div></div>
       <div id="bus-list" class="bus-list"></div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery-screen" class="screen hidden">
+  <div class="panel wide garage">
+    <div class="ss-head"><h2>名所図鑑 ― ロンドンの名所</h2><button id="btn-gallery-back">← 路線選択へ</button></div>
+    <div class="garage-body">
+      <div class="garage-view"><canvas id="gallery-canvas"></canvas><div id="gallery-name" class="garage-name"></div><div id="gallery-desc" class="gallery-desc"></div></div>
+      <div id="gallery-list" class="bus-list"></div>
     </div>
   </div>
 </section>
