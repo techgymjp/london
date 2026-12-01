@@ -16,7 +16,7 @@ const D = {
   'title.loading': ['サウンド準備中… {p}%', 'Loading sound… {p}%'],
   'lang.toggle': ['English', '日本語'],
   'help.title': ['遊び方', 'How to play'], 'help.controls': ['操作', 'Controls'], 'help.duties': ['運転手の仕事', "The driver's job"], 'back': ['戻る', 'Back'],
-  'k.throttle': ['アクセル', 'Accelerate'], 'k.brake': ['ブレーキ', 'Brake'], 'k.steer': ['ハンドル', 'Steer'], 'k.door': ['ドア開閉', 'Open / close doors'],
+  'k.throttle': ['アクセル', 'Accelerate'], 'k.door2': ['ドア', 'DOOR'], 'k.brake': ['ブレーキ', 'Brake'], 'k.steer': ['ハンドル', 'Steer'], 'k.door': ['ドア開閉', 'Open / close doors'],
   'k.reverse': ['バック（↑で前進に戻る）／ R キーでも切替', 'Reverse (↑ to go forward again) / R also toggles'], 'k.reverseKey': ['↓ 長押し（停止中）', 'Hold ↓ (when stopped)'],
   'k.look': ['見回す（Cで正面）', 'Look around (C = straight ahead)'], 'k.mouse': ['マウスドラッグ', 'Mouse drag'], 'k.misc': ['クラクション / 消音 / BGM切替 / ポーズ', 'Horn / mute / music / pause'],
   'help.list': [
@@ -65,6 +65,9 @@ const D = {
   'nav.end': ['終点まで道なり', 'Follow the road to the terminus'], 'nav.round': ['ラウンドアバウト {n}番目の出口', 'Roundabout: take exit {n}'], 'nav.roundSub': ['右から来る車が優先・時計回り', 'Give way to the right · clockwise'],
   'nav.straight': ['直進', 'Straight on'], 'nav.right': ['右折', 'Turn right'], 'nav.rightSub': ['対向車に注意', 'Watch for oncoming traffic'], 'nav.left': ['左折', 'Turn left'], 'nav.leftSub': ['内輪差に注意・大回りで', 'Swing wide — rear wheels cut in'],
   // ---- game messages ----
+  'msg.startTouch': ['◀▶でハンドル・アクセル/ブレーキで運転・ドアボタンで乗降', '◀▶ to steer · ACCELERATE / BRAKE to drive · DOOR at stops'],
+  'k.touchTitle': ['スマホ（タッチ）', 'Phone (touch)'],
+  'k.touch': ['◀ ▶：ハンドル ／ アクセル・ブレーキ ／ ドア：ドア開閉 ／ ブレーキ長押し（停止中）：バック ／ 画面をドラッグ：見回す ／ II：ポーズ', '◀ ▶ steer / ACCELERATE · BRAKE / DOOR opens/closes / hold BRAKE when stopped to reverse / drag the screen to look around / II pause'],
   'msg.start': ['Spaceでドア開閉 ・ 矢印キーで運転', 'Space opens/closes doors · arrow keys to drive'],
   'msg.taxi': ['タクシーの割り込み！ブレーキ！', 'A taxi cut in! Brake!'], 'msg.rev': ['リバース（R）', 'Reverse (R)'], 'msg.drive': ['ドライブ（D）', 'Drive (D)'], 'msg.stopFirst': ['停止してから切り替えてください', 'Stop before changing gear'],
   'msg.revAuto': ['バック（R）に入りました。↓でバック、止まってから↑で前進', 'Reverse engaged. ↓ to back up, stop then ↑ to drive'],

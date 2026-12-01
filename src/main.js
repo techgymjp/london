@@ -239,7 +239,7 @@ async function startStage(stage) {
   show('brief-screen'); state = 'brief';
   renderer.compile(scene, camera);
 }
-function beginDriving() { music.play('drive', { volume: 0.55 }); if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; } show('hud-screen'); state = 'play'; paused = false; hud.toast(t('msg.start'), 'info'); }
+function beginDriving() { music.play('drive', { volume: 0.55 }); if (game) { game.bus.look.yaw = 0; game.bus.look.pitch = -0.1; } show('hud-screen'); state = 'play'; paused = false; hud.toast(t(document.body.classList.contains('touch') ? 'msg.startTouch' : 'msg.start'), 'info'); }
 function togglePause() {
   if (state !== 'play') return; paused = !paused;
   $('pause-screen').classList.toggle('hidden', !paused);
