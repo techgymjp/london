@@ -61,7 +61,7 @@ const D = {
   'res.rewinds': ['やり直し {n}回', 'Rewinds used: {n}'], 'share.rewinds': [' やり直し{n}回', ' (rewinds: {n})'],
   // ---- HUD ----
   'hud.next': ['次の停留所 NEXT STOP', 'NEXT STOP'], 'hud.timetable': ['時刻表', 'Timetable'], 'hud.pax': ['乗客', 'Passengers'], 'hud.sat': ['満足度', 'Satisfaction'],
-  'hud.stopping': ['● STOPPING 次止まります', '● BUS STOPPING'], 'hud.dist': ['あと {d} m', '{d} m to go'], 'hud.arrived': ['到着', 'Arrived'],
+  'hud.stopping': ['● STOPPING 次止まります', '● BUS STOPPING'], 'hud.dist': ['あと {d} m', '{d} m to go'], 'hud.distShort': ['あと<b>{d}</b>m', '<b>{d}</b> m'], 'hud.arrived': ['到着', 'Arrived'],
   'hud.waiting': ['待ち {n}人', '{n} waiting'], 'hud.noone': ['待ちなし', 'nobody waiting'],
   'hud.doorClosed': ['ドア 閉', 'Doors closed'], 'hud.doorBoarding': ['ドア 開・乗降中', 'Doors open · boarding'], 'hud.doorDone': ['ドア 開・Spaceで閉', 'Doors open · Space to close'],
   'hud.dock': ['停車位置', 'Stopping position'], 'hud.dockAlong': ['前後', 'Position'], 'hud.dockGap': ['縁石まで', 'To kerb'],

@@ -6,8 +6,8 @@ export class Hud {
     root.innerHTML = `
     <div class="hud-tl">
       <div class="route-badge"><span id="h-route">11</span></div>
-      <div class="nextstop"><div class="lbl" data-i18n="hud.next">NEXT STOP</div><div id="h-stop" class="stopname"></div><div id="h-stopjp" class="stopjp"></div>
-        <div class="stopmeta"><span id="h-stopdist"></span><span id="h-waiting"></span></div><div id="h-bell" class="bell" data-i18n="hud.stopping">● BUS STOPPING</div></div>
+      <div class="nextstop"><div class="ns-main"><div class="lbl" data-i18n="hud.next">NEXT STOP</div><div id="h-stop" class="stopname"></div><div id="h-stopjp" class="stopjp"></div><div id="h-bell" class="bell" data-i18n="hud.stopping">● BUS STOPPING</div></div>
+        <div class="ns-side"><div id="h-stopdist" class="ns-dist"></div><div id="h-waiting" class="ns-wait"></div></div></div></div>
     </div>
     <div class="hud-tc"><div id="h-nav" class="nav"><div id="h-navicon" class="navicon"></div><div><div id="h-navtext" class="navtext"></div><div id="h-navsub" class="navsub"></div></div><div id="h-navdist" class="navdist"></div></div>
       <div id="h-signal" class="signal"></div></div>
@@ -50,12 +50,12 @@ export class Hud {
     if (s) {
       $('h-stop').textContent = s.name; $('h-stopjp').textContent = (document.documentElement.lang === 'en' ? '' : s.jp) + (s.terminus ? t('terminus') : '');
       const dist = s.geom ? Math.max(0, -s.geom.along) : null;
-      $('h-stopdist').textContent = dist !== null ? (dist > 1 ? t('hud.dist', { d: Math.round(dist) }) : t('hud.arrived')) : '';
+      $('h-stopdist').innerHTML = dist !== null ? (dist > 1 ? t('hud.distShort', { d: Math.round(dist) }) : t('hud.arrived')) : '';
       $('h-waiting').textContent = s.waitingCount > 0 ? t('hud.waiting', { n: s.waitingCount }) : (s.terminus ? '' : t('hud.noone'));
       const late = g.time - s.due;
       $('h-time').innerHTML = `${fmt(g.time)} <small class="${late > 30 ? 'late' : late < -30 ? 'early' : 'ok'}">${late >= 0 ? '+' : '-'}${fmt(Math.abs(late))}</small>`;
     }
-    $('h-bell').style.visibility = g.bell ? 'visible' : 'hidden';
+    $('h-bell').style.display = g.bell ? '' : 'none';
     $('h-score').textContent = Math.round(g.score);
     $('h-pax').textContent = `${g.pax.length} / ${b.spec.capacity}`;
     const sat = $('h-sat'); sat.style.width = Math.max(0, g.sat) + '%'; sat.style.background = g.sat > 70 ? '#3fbf6f' : g.sat > 40 ? '#e8b02a' : '#e0412d';
@@ -87,6 +87,26 @@ export class Hud {
       $('h-dockgap').className = d.gap <= 0.35 ? 'good' : d.gap <= 1.2 ? 'ok' : 'bad';
     } else dock.classList.add('hidden');
     this.minimap(g);
+    this.stackTop();
+  }
+  // in portrait the top panels sit in a column; place each under the previous one using real heights
+  stackTop() {
+    const W = innerWidth, H = innerHeight;
+    const portrait = H > W && W <= 700, shortLand = W > H && H <= 500;
+    const tl = this.root.querySelector('.hud-tl'), tr = this.root.querySelector('.hud-tr'), tc = this.root.querySelector('.hud-tc');
+    const pause = document.getElementById('btn-pause');
+    if (portrait) {
+      // column: next stop, score bar, sat-nav (centred); pause under the sat-nav on the right
+      const y1 = tl.offsetTop + tl.offsetHeight + 4;
+      tr.style.top = y1 + 'px';
+      const y2 = y1 + tr.offsetHeight + 6;
+      tc.style.top = y2 + 'px'; if (pause) pause.style.top = (y2 + tc.offsetHeight + 8) + 'px';
+    } else if (shortLand) {
+      // top row: next stop (left) and score bar (right); sat-nav centred below; pause under the score bar
+      tr.style.top = '';
+      const y = Math.max(tl.offsetTop + tl.offsetHeight, tr.offsetTop + tr.offsetHeight) + 6;
+      tc.style.top = y + 'px'; if (pause) pause.style.top = (tr.offsetTop + tr.offsetHeight + 6) + 'px';
+    } else { tr.style.top = tc.style.top = ''; if (pause) pause.style.top = ''; }
   }
   minimap(g) {
     const c = this.$('h-map'), x = c.getContext('2d'), W = c.width, H = c.height;

@@ -178,3 +178,57 @@ button:disabled { opacity: 0.6; cursor: wait; }
 
 /* the Android app and touch devices show touch controls only */
 body.touch .pc-only, body.app .pc-only { display: none !important; }
+
+/* next-stop panel: name on the left, distance (large) and waiting count on the right */
+.nextstop { display: flex; gap: 10px; align-items: flex-start; }
+.ns-main { flex: 1; min-width: 0; }
+.ns-side { text-align: right; white-space: nowrap; color: var(--accent); }
+.ns-dist { font-size: 13px; font-weight: 700; } .ns-dist b { font-size: 26px; line-height: 1; margin: 0 2px; }
+.ns-wait { font-size: 12px; margin-top: 2px; }
+@media (orientation: portrait) and (max-width: 700px) {
+  .nextstop { padding: 5px 10px; }
+  .stopjp { font-size: 11px; }
+  .ns-dist b { font-size: 24px; }
+  /* score bar on one line: icons instead of labels */
+  .hud-tr { flex-wrap: nowrap; gap: 0 10px; padding: 4px 10px; }
+  .hud-tr .row .lbl { display: none; }
+  .hud-tr .row:nth-child(2)::before { content: '🕒'; font-size: 12px; }
+  .hud-tr .row:nth-child(3)::before { content: '👤'; font-size: 12px; }
+  .hud-tr .row:nth-child(4)::before { content: '☺'; font-size: 14px; }
+  .hud-tr .row { white-space: nowrap; font-size: 12px; } .hud-tr .score .lbl { font-size: 9px; }
+  .hud-tr .bar { width: 54px; }
+  .hud-tc { transition: none; }
+  body.touch .touchpad button { font-size: min(12px, 3.1vw); padding: 0; letter-spacing: -0.02em; }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  /* sat-nav: centred and larger */
+  .hud-tc { left: 50%; right: auto; transform: translateX(-50%); max-width: calc(100% - 16px); justify-content: center; }
+  .nav { padding: 6px 14px 6px 8px; gap: 12px; border-radius: 12px; }
+  .navicon { width: 46px; height: 46px; font-size: 20px; } .navicon::before { font-size: 30px; }
+  .navtext { font-size: 20px; } .navsub { font-size: 12px; } .navdist { font-size: 26px; }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  .hud-tc { left: 8px; right: 8px; transform: none; max-width: none; display: flex; justify-content: center; pointer-events: none; }
+  .nav { white-space: nowrap; }
+}
+/* touch buttons: labels always centred, right cluster columns exactly aligned */
+body.touch .touchpad button { display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; box-sizing: border-box; }
+@media (orientation: portrait) and (max-width: 700px) {
+  body.touch .tp-right { justify-items: center; }
+}
+/* touch buttons: no inner padding so labels never overflow */
+body.touch .touchpad button { padding: 0; font-size: min(12px, 3.1vw); letter-spacing: -0.02em; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .hud-tl { max-width: 46%; }
+  .nextstop { padding: 4px 10px; min-width: 0; } .stopname { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stopjp { font-size: 11px; }
+  .ns-dist b { font-size: 22px; }
+  .hud-tr { display: flex; flex-wrap: nowrap; align-items: center; gap: 0 10px; padding: 4px 10px; min-width: 0; }
+  .hud-tr .row { margin-top: 0; gap: 4px; white-space: nowrap; font-size: 12px; }
+  .hud-tr .row .lbl { display: none; }
+  .hud-tr .row:nth-child(2)::before { content: '🕒'; font-size: 12px; }
+  .hud-tr .row:nth-child(3)::before { content: '👤'; font-size: 12px; }
+  .hud-tr .row:nth-child(4)::before { content: '☺'; font-size: 14px; }
+  .hud-tr .score { gap: 6px; } .hud-tr .score .lbl { font-size: 9px; } #h-score { font-size: 18px; } .hud-tr .bar { width: 50px; }
+  .hud-tc { left: 12px; right: 12px; transform: none; display: flex; justify-content: center; pointer-events: none; }
+  .nav { white-space: nowrap; }
+}
