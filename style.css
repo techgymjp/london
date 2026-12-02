@@ -105,7 +105,7 @@ small.late { color: #ff6b5a; } small.early { color: #6bc5ff; } small.ok { color:
 .toast { background: var(--panel); border-radius: 8px; padding: 7px 14px; font-size: 14px; font-weight: 600; transition: opacity 0.5s; text-align: center; }
 .toast.bad { background: rgba(160, 24, 30, 0.92); } .toast.warn { background: rgba(150, 100, 10, 0.92); } .toast.good { background: rgba(20, 110, 60, 0.92); }
 .toast.out { opacity: 0; }
-.stopres { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); text-align: center; background: var(--panel); border-radius: 14px; padding: 12px 26px; animation: pop 0.35s ease-out; }
+.stopres { z-index: 6; position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); text-align: center; background: var(--panel); border-radius: 14px; padding: 12px 26px; animation: pop 0.35s ease-out; }
 @keyframes pop { from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; } }
 .stopres .rank { font: 900 38px Georgia, serif; } .r-PERFECT { color: var(--accent); } .r-GREAT { color: #6be38f; } .r-GOOD { color: #6bc5ff; }
 .stopres .pts { font-size: 22px; font-weight: 800; } .stopres .det { font-size: 12px; opacity: 0.85; }

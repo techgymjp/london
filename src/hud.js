@@ -104,7 +104,8 @@ export class Hud {
   // big centre panel while passengers get on/off, then a clear "close the doors" prompt
   boardPanel(g) {
     const el = this.$('h-board'), s = g.stops[g.nextStop];
-    const show = !!s && g.door !== 'closed';
+    // the stop-precision result pops up for a few seconds when the doors open: show it first, then this panel
+    const show = !!s && g.door !== 'closed' && this.$('h-stopres').classList.contains('hidden');
     this.root.classList.toggle('boarding', show);
     if (!show) { el.classList.add('hidden'); this._bpTotal = 0; return; }
     const off = g.pax.filter(p => p.dest === g.nextStop).length;
