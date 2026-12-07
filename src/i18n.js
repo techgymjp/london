@@ -15,6 +15,7 @@ const D = {
   'title.note': ['PCはキーボード／ゲームパッド、スマホはタッチ操作に対応', 'Keyboard / gamepad on PC, touch controls on phones'],
   'title.loading': ['サウンド準備中… {p}%', 'Loading sound… {p}%'],
   'lang.toggle': ['English', '日本語'],
+  'play.get': ['Google Play でダウンロード', 'Get it on Google Play'],
   'help.title': ['遊び方', 'How to play'], 'help.controls': ['操作', 'Controls'], 'help.duties': ['運転手の仕事', "The driver's job"], 'back': ['戻る', 'Back'],
   'k.throttle': ['アクセル', 'Accelerate'], 'k.door2': ['ドア', 'DOOR'], 'k.brake': ['ブレーキ', 'Brake'], 'k.steer': ['ハンドル', 'Steer'], 'k.door': ['ドア開閉', 'Open / close doors'],
   'k.reverse': ['バック（↑で前進に戻る）／ R キーでも切替', 'Reverse (↑ to go forward again) / R also toggles'], 'k.reverseKey': ['↓ 長押し（停止中）', 'Hold ↓ (when stopped)'],
