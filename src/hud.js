@@ -1,4 +1,4 @@
-import { t, tr } from './i18n.js';
+import { t, stopLocal } from './i18n.js';
 // DOM heads-up display + minimap.
 export class Hud {
   constructor(root) {
@@ -49,7 +49,7 @@ export class Hud {
     $('h-route').textContent = st.routeNo;
     const s = g.stops[g.nextStop];
     if (s) {
-      $('h-stop').textContent = s.name; $('h-stopjp').textContent = (document.documentElement.lang === 'en' ? '' : s.jp) + (s.terminus ? t('terminus') : '');
+      $('h-stop').textContent = s.name; $('h-stopjp').textContent = stopLocal(s.name) + (s.terminus ? t('terminus') : '');
       const dist = g.distToStop(s);
       $('h-stop').classList.toggle('long', s.name.length > 18);
       $('h-stopdist').innerHTML = dist !== null ? (dist > 1 ? t('hud.distShort', { d: Math.round(dist) }) : t('hud.arrived')) : '';

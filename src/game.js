@@ -6,7 +6,7 @@ import { Traffic, obbOverlap } from './traffic.js';
 import { Bus } from './bus.js';
 import * as V from './vehicles.js';
 import { WALK_RATE, randomLook } from './people.js';
-import { t, tr } from './i18n.js';
+import { t } from './i18n.js';
 
 const MPH = 2.23694;
 export const LIMIT_MPH = 20;

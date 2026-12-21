@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>London Top Deck</title>
-<meta name="description" content="ロンドンの2階建てバスを2階最前列の目線で運転するブラウザゲーム">
+<meta name="description" content="Drive a London double-decker bus from the top-deck front seat — a browser game in 15 languages.">
 <link rel="stylesheet" href="style.css">
 <script src="src/ads-config.js"></script>
 <script src="src/build-info.js"></script>
@@ -21,8 +21,8 @@
     <div class="btns">
       <button id="btn-start" class="big" data-i18n="title.start"></button>
       <button id="btn-help" data-i18n="title.help"></button>
-      <button id="btn-lang" data-i18n="lang.toggle"></button>
     </div>
+    <label class="lang-row"><span class="lang-ico" aria-hidden="true">🌐</span><span class="lang-lbl" data-i18n="lang.label"></span><select id="lang-select"></select></label>
     <div class="play-row"><a class="play-get" href="https://play.google.com/store/apps/details?id=jp.techgym.london" target="_blank" rel="noopener"><span class="pg-ico">▶</span><span data-i18n="play.get"></span></a></div> <!-- @web-only -->
     <p class="small pc-only" data-i18n="title.note"></p>
     <div class="title-foot"><span id="app-version"></span> · <a id="privacy-link" target="_blank" rel="noopener" data-i18n="title.privacy"></a> <button id="btn-ad-privacy" class="hidden small-btn" data-i18n="title.adSettings"></button></div>

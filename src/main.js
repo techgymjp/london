@@ -7,7 +7,7 @@ import * as TX from './textures.js';
 import * as V from './vehicles.js';
 import { BUS_SPECS } from './bus.js';
 import { Music } from './music.js';
-import { t, tr, lang, setLang, applyStatic, onLang, setTouchMode } from './i18n.js';
+import { t, lang, setLang, applyStatic, onLang, setTouchMode, LANGS, stageName, stageSub, busName, busDesc, unlockText, lmName, lmNameEn, lmDesc, stopLocal } from './i18n.js';
 import { Ads, isNativeApp } from './ads.js';
 const CapApp = window.Capacitor?.Plugins?.App, CapShare = window.Capacitor?.Plugins?.Share;
 const SHARE_URL = 'https://techgym.jp/column/claude-code-game-london/'; // the URL shared from the results screen (web and app)
@@ -137,15 +137,17 @@ function renderStages() {
   STAGES.forEach((s, i) => {
     const unlocked = stageUnlocked(i), stars = save.stars[s.id] || 0;
     const el = document.createElement('button'); el.className = 'stage-card' + (unlocked ? '' : ' locked');
-    el.innerHTML = `<div class="sc-no">STAGE ${s.no}</div><div class="sc-route">${s.routeNo}</div><div class="sc-name">${tr(s, 'name')}</div><div class="sc-sub">${tr(s, 'subtitle')}</div>
+    el.innerHTML = `<div class="sc-no">STAGE ${s.no}</div><div class="sc-route">${s.routeNo}</div><div class="sc-name">${stageName(s)}</div><div class="sc-sub">${stageSub(s)}</div>
       <div class="sc-stars">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></div>${save.best[s.id] ? `<div class="sc-best">BEST ${save.best[s.id]}</div>` : ''}${unlocked ? '' : `<div class="sc-lock">${t('stages.locked')}</div>`}`;
     if (unlocked) el.onclick = () => withAd(() => startStage(s));
     list.appendChild(el);
   });
   $('total-stars').textContent = totalStars();
   const b = BUSES.find(b => b.id === save.bus) || BUSES[0];
-  $('cur-bus').textContent = tr(b, 'name');
+  $('cur-bus').textContent = busName(b);
 }
+// English name under the local landmark name (not needed in English)
+const lmEn = l => lmNameEn(l) === lmName(l) ? '' : lmNameEn(l);
 // garage with a 3D turntable
 let garage = null;
 function openGarage() {
@@ -163,7 +165,7 @@ function openGarage() {
     const ok = busUnlocked(b);
     const el = document.createElement('button'); el.className = 'bus-card' + (ok ? '' : ' locked') + (b.id === save.bus ? ' sel' : '');
     const sp = BUS_SPECS[b.type];
-    el.innerHTML = `<div class="bc-name">${tr(b, 'name')}</div><div class="bc-desc">${tr(b, 'desc')}</div><div class="bc-spec">${t('garage.spec', { len: sp.length, cap: sp.capacity, mph: Math.round(sp.maxSpeed * 2.237) })}</div>${ok ? '' : `<div class="bc-lock">🔒 ${tr(b.unlock, 'text')}</div>`}`;
+    el.innerHTML = `<div class="bc-name">${busName(b)}</div><div class="bc-desc">${busDesc(b)}</div><div class="bc-spec">${t('garage.spec', { len: sp.length, cap: sp.capacity, mph: Math.round(sp.maxSpeed * 2.237) })}</div>${ok ? '' : `<div class="bc-lock">🔒 ${unlockText(b.unlock)}</div>`}`;
     el.onclick = () => { garage.sel = b.id; if (ok) { save.bus = b.id; persist(); } openGarage(); };
     list.appendChild(el);
   }
@@ -174,7 +176,7 @@ function showGarageModel(id) {
   if (garage.model) garage.sc.remove(garage.model);
   garage.model = V.createBusModel(b.type, b.livery, { route: '11', destination: 'TRAFALGAR SQ' });
   garage.sc.add(garage.model);
-  $('garage-name').textContent = tr(b, 'name') + (busUnlocked(b) ? '' : t('garage.notOwned'));
+  $('garage-name').textContent = busName(b) + (busUnlocked(b) ? '' : t('garage.notOwned'));
 }
 function garageLoop() {
   if (state === 'garage' && garage) {
@@ -201,19 +203,19 @@ async function openGallery() {
   const list = $('gallery-list'); list.innerHTML = '';
   LANDMARK_INFO.forEach((l, i) => {
     const el = document.createElement('button'); el.className = 'lm-card' + (i === gallery.sel ? ' sel' : '');
-    el.innerHTML = `<div class="bc-name">${i + 1}. ${lang === 'en' ? l.en : l.jp}</div>${lang === 'en' ? '' : `<div class="lm-en">${l.en}</div>`}<div class="lm-st">${t('gallery.stage', { s: l.stages.join(' · ') })}</div>`;
+    el.innerHTML = `<div class="bc-name">${i + 1}. ${lmName(l)}</div>${lmEn(l) ? `<div class="lm-en">${lmEn(l)}</div>` : ''}<div class="lm-st">${t('gallery.stage', { s: l.stages.join(' · ') })}</div>`;
     el.onclick = () => { gallery.sel = i; openGallery(); };
     list.appendChild(el);
   });
   const info = LANDMARK_INFO[gallery.sel];
-  $('gallery-name').textContent = lang === 'en' ? info.en : info.jp; $('gallery-desc').textContent = tr(info, 'desc');
+  $('gallery-name').textContent = lmName(info); $('gallery-desc').textContent = lmDesc(info);
   if (gallery.model) { gallery.sc.remove(gallery.model); gallery.model = null; }
   try {
     gallery.mods[info.mod] = gallery.mods[info.mod] || await import(`./${info.mod}.js`);
     const m = gallery.mods[info.mod][info.fn](...(info.args || []));
     const box = new THREE.Box3().setFromObject(m); const size = box.getSize(new THREE.Vector3()); box.getCenter(gallery.target);
     gallery.dist = Math.max(size.x * 0.9, size.y * 1.6, size.z * 0.9) + 8; gallery.model = m; gallery.sc.add(m);
-  } catch (e) { $('gallery-desc').textContent = tr(info, 'desc') + t('gallery.fail'); }
+  } catch (e) { $('gallery-desc').textContent = lmDesc(info) + t('gallery.fail'); }
 }
 function galleryLoop(dt) {
   const G = gallery; if (!G) return;
@@ -229,8 +231,8 @@ function galleryLoop(dt) {
 async function startStage(stage) {
   startAudio();
   show('loading-screen'); state = 'loading';
-  $('loading-title').textContent = `STAGE ${stage.no}  ${tr(stage, 'name')}`;
-  $('loading-sub').textContent = tr(stage, 'subtitle');
+  $('loading-title').textContent = `STAGE ${stage.no}  ${stageName(stage)}`;
+  $('loading-sub').textContent = stageSub(stage);
   await new Promise(r => setTimeout(r, 30));
   if (game) { game.dispose(); game = null; }
   const busDef = BUSES.find(b => b.id === save.bus && busUnlocked(b)) || BUSES[0];
@@ -241,10 +243,10 @@ async function startStage(stage) {
   setWeather(game.rain);
   game.onFinish = (res) => { wantShot = true; setTimeout(() => showResults(stage, res), 1500); };
   // briefing
-  $('brief-title').textContent = t('brief.title', { no: stage.no, route: stage.routeNo, name: tr(stage, 'name') });
-  $('brief-sub').textContent = tr(stage, 'subtitle');
-  $('brief-stops').innerHTML = game.stops.map((s, i) => `<li><b>${s.name}</b> ${lang === 'en' ? '' : s.jp}${s.terminus ? t('terminus') : ''}</li>`).join('');
-  $('brief-bus').textContent = tr(busDef, 'name');
+  $('brief-title').textContent = t('brief.title', { no: stage.no, route: stage.routeNo, name: stageName(stage) });
+  $('brief-sub').textContent = stageSub(stage);
+  $('brief-stops').innerHTML = game.stops.map((s, i) => `<li><b>${s.name}</b> ${stopLocal(s.name)}${s.terminus ? t('terminus') : ''}</li>`).join('');
+  $('brief-bus').textContent = busName(busDef);
   $('brief-weather').textContent = game.rain ? t('weather.rain') : t('weather.fair');
   show('brief-screen'); state = 'brief';
   renderer.compile(scene, camera);
@@ -269,7 +271,7 @@ function showResults(stage, res) {
   $('res-score').textContent = res.score;
   $('res-missions').innerHTML = res.missions.map(m => `<li class="${m.ok ? 'ok' : ''}">${m.ok ? '★' : '☆'} ${m.text}</li>`).join('');
   $('res-detail').innerHTML = t('res.detail', { m: Math.floor(res.time / 60), s: Math.round(res.time % 60), b: res.bonus, red: res.violations.red, crash: res.violations.crash, ped: res.violations.ped }) + (res.rewinds ? '<br>' + t('res.rewinds', { n: res.rewinds }) : '');
-  $('res-unlock').innerHTML = newBuses.map(b => `<div class="unlock">${t('res.newBus', { name: tr(b, 'name') })}</div>`).join('') + (STAGES[stage.no] && prevStars === 0 && res.stars > 0 ? `<div class="unlock">${t('res.newStage', { no: stage.no + 1, name: tr(STAGES[stage.no], 'name') })}</div>` : '');
+  $('res-unlock').innerHTML = newBuses.map(b => `<div class="unlock">${t('res.newBus', { name: busName(b) })}</div>`).join('') + (STAGES[stage.no] && prevStars === 0 && res.stars > 0 ? `<div class="unlock">${t('res.newStage', { no: stage.no + 1, name: stageName(STAGES[stage.no]) })}</div>` : '');
   setupShare(stage, res);
   $('res-next').classList.toggle('hidden', !STAGES[stage.no] || !stageUnlocked(stage.no));
   $('res-next').onclick = () => withAd(() => startStage(STAGES[stage.no]));
@@ -280,7 +282,7 @@ function showResults(stage, res) {
 // ---------- share ----------
 let shotBlob = null, wantShot = false;
 function setupShare(stage, res) {
-  const text = t('share.text', { no: stage.no, name: tr(stage, 'name'), stars: '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars), score: res.score }) + (res.rewinds ? t('share.rewinds', { n: res.rewinds }) : '');
+  const text = t('share.text', { no: stage.no, name: stageName(stage), stars: '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars), score: res.score }) + (res.rewinds ? t('share.rewinds', { n: res.rewinds }) : '');
   const url = SHARE_URL;
   $('share-native').onclick = async () => {
     if (isNativeApp && CapShare) { try { await CapShare.share({ title: 'London Top Deck', text, url, dialogTitle: t('share.share') }); } catch (e) { } return; }
@@ -315,7 +317,7 @@ document.addEventListener('visibilitychange', () => {
 // title footer: build number, privacy policy, ad settings (only where consent is required, e.g. EEA/UK)
 function updateTitleFoot() {
   $('app-version').textContent = window.APP_VERSION || 'dev';
-  $('privacy-link').href = lang === 'en' ? 'https://techgym.jp/privacy-policy-en/' : 'https://techgym.jp/privacy-policy/';
+  $('privacy-link').href = lang === 'ja' ? 'https://techgym.jp/privacy-policy/' : 'https://techgym.jp/privacy-policy-en/';
   $('btn-ad-privacy').classList.toggle('hidden', !Ads.privacyOptionsRequired);
 }
 $('btn-ad-privacy').onclick = () => Ads.showPrivacyOptions();
@@ -344,9 +346,12 @@ $('rewind-offer').onclick = async () => {
 };
 
 // ---------- language ----------
-$('btn-lang').onclick = () => setLang(lang === 'ja' ? 'en' : 'ja');
+const langSel = $('lang-select');
+langSel.innerHTML = LANGS.map(([c, n]) => `<option value="${c}" lang="${c}">${n}</option>`).join('');
+langSel.value = lang;
+langSel.onchange = () => setLang(langSel.value);
 onLang(() => { if (!document.getElementById('btn-start').disabled) $('btn-start').textContent = t('title.start'); if (!$('stage-screen').classList.contains('hidden')) renderStages(); if (state === 'garage') openGarage(); if (state === 'gallery') openGallery(); game?.updateDisplay?.(); });
-document.documentElement.lang = lang; applyStatic();
+applyStatic();
 
 $('btn-start').onclick = () => { startAudio(); music.play('menu'); renderStages(); show('stage-screen'); state = 'menu'; };
 $('btn-garage').onclick = () => { state = 'garage'; openGarage(); };
