@@ -68,7 +68,7 @@ export default {
   "share.x": "Publicar en X",
   "share.copy": "Copiar",
   "share.copied": "¡Copiado!",
-  "share.text": "¡Conduje un autobús de dos pisos de Londres! Superé la ETAPA {no} «{name}» en London Top Deck {stars} Puntos {score} #LondonTopDeck",
+  "share.text": "¡Conduje un autobús de dos pisos de Londres! Superé la ETAPA {no} «{name}» en London Top Deck {stars} Puntos {score} #LondonTopDeck #techgym",
   "title.privacy": "Política de privacidad",
   "title.adSettings": "Ajustes de anuncios",
   "rw.offer": "📺 Mira un anuncio para volver a justo antes del incidente (quedan {n})",

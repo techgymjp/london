@@ -68,7 +68,7 @@ export default {
   "share.x": "โพสต์บน X",
   "share.copy": "คัดลอก",
   "share.copied": "คัดลอกแล้ว!",
-  "share.text": "ขับรถเมล์สองชั้นลอนดอนมาแล้ว! ผ่านด่าน {no} “{name}” ใน London Top Deck {stars} คะแนน {score} #LondonTopDeck",
+  "share.text": "ขับรถเมล์สองชั้นลอนดอนมาแล้ว! ผ่านด่าน {no} “{name}” ใน London Top Deck {stars} คะแนน {score} #LondonTopDeck #techgym",
   "title.privacy": "นโยบายความเป็นส่วนตัว",
   "title.adSettings": "ตั้งค่าโฆษณา",
   "rw.offer": "📺 ดูโฆษณาเพื่อย้อนเวลากลับไปก่อนเกิดเหตุ (เหลือ {n} ครั้ง)",

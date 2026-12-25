@@ -68,7 +68,7 @@ export default {
   "share.x": "النشر على X",
   "share.copy": "نسخ",
   "share.copied": "تم النسخ!",
-  "share.text": "قدتُ حافلة لندن ذات الطابقين! اجتزت المرحلة {no} “{name}” في London Top Deck {stars} النتيجة {score} #LondonTopDeck",
+  "share.text": "قدتُ حافلة لندن ذات الطابقين! اجتزت المرحلة {no} “{name}” في London Top Deck {stars} النتيجة {score} #LondonTopDeck #techgym",
   "title.privacy": "سياسة الخصوصية",
   "title.adSettings": "إعدادات الإعلانات",
   "rw.offer": "📺 شاهد إعلانًا للرجوع إلى ما قبل الحادث مباشرة (المتبقي: {n})",

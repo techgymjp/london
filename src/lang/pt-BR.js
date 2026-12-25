@@ -68,7 +68,7 @@ export default {
   "share.x": "Postar no X",
   "share.copy": "Copiar",
   "share.copied": "Copiado!",
-  "share.text": "Dirigi um ônibus de dois andares de Londres! Completei a FASE {no} \"{name}\" no London Top Deck {stars} Pontos {score} #LondonTopDeck",
+  "share.text": "Dirigi um ônibus de dois andares de Londres! Completei a FASE {no} \"{name}\" no London Top Deck {stars} Pontos {score} #LondonTopDeck #techgym",
   "title.privacy": "Política de privacidade",
   "title.adSettings": "Config. de anúncios",
   "rw.offer": "📺 Veja um anúncio para voltar a pouco antes do acidente (restam {n})",

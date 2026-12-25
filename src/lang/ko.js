@@ -68,7 +68,7 @@ export default {
   "share.x": "X에 게시",
   "share.copy": "복사",
   "share.copied": "복사됨!",
-  "share.text": "런던 2층 버스를 운전했어요! London Top Deck에서 STAGE {no} “{name}” 클리어 {stars} 점수 {score} #LondonTopDeck",
+  "share.text": "런던 2층 버스를 운전했어요! London Top Deck에서 STAGE {no} “{name}” 클리어 {stars} 점수 {score} #LondonTopDeck #techgym",
   "title.privacy": "개인정보 처리방침",
   "title.adSettings": "광고 설정",
   "rw.offer": "📺 광고 보고 사고 직전으로 되감기 (남은 횟수 {n})",

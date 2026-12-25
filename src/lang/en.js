@@ -68,7 +68,7 @@ export default {
   "share.x": "Post on X",
   "share.copy": "Copy",
   "share.copied": "Copied!",
-  "share.text": "I drove a London double-decker! Cleared STAGE {no} “{name}” in London Top Deck {stars} Score {score} #LondonTopDeck",
+  "share.text": "I drove a London double-decker! Cleared STAGE {no} “{name}” in London Top Deck {stars} Score {score} #LondonTopDeck #techgym",
   "title.privacy": "Privacy policy",
   "title.adSettings": "Ad settings",
   "rw.offer": "📺 Watch an ad to rewind to just before it happened ({n} left)",

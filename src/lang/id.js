@@ -68,7 +68,7 @@ export default {
   "share.x": "Posting di X",
   "share.copy": "Salin",
   "share.copied": "Tersalin!",
-  "share.text": "Aku menyetir bus tingkat London! STAGE {no} “{name}” selesai di London Top Deck {stars} Skor {score} #LondonTopDeck",
+  "share.text": "Aku menyetir bus tingkat London! STAGE {no} “{name}” selesai di London Top Deck {stars} Skor {score} #LondonTopDeck #techgym",
   "title.privacy": "Kebijakan privasi",
   "title.adSettings": "Pengaturan iklan",
   "rw.offer": "📺 Tonton iklan untuk kembali ke sesaat sebelum kejadian (sisa {n})",

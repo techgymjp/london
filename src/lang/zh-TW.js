@@ -68,7 +68,7 @@ export default {
   "share.x": "發到 X",
   "share.copy": "複製",
   "share.copied": "已複製！",
-  "share.text": "我開了倫敦雙層巴士！在 London Top Deck 通過 STAGE {no}「{name}」{stars} 分數 {score} #LondonTopDeck",
+  "share.text": "我開了倫敦雙層巴士！在 London Top Deck 通過 STAGE {no}「{name}」{stars} 分數 {score} #LondonTopDeck #techgym",
   "title.privacy": "隱私權政策",
   "title.adSettings": "廣告設定",
   "rw.offer": "📺 看廣告倒轉回事故發生前（剩 {n} 次）",

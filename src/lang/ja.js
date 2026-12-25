@@ -68,7 +68,7 @@ export default {
   "share.x": "Xでポスト",
   "share.copy": "コピー",
   "share.copied": "コピーしました！",
-  "share.text": "ロンドンの2階建てバスを運転！「London Top Deck」でSTAGE {no}「{name}」をクリア {stars} スコア {score} #LondonTopDeck",
+  "share.text": "ロンドンの2階建てバスを運転！「London Top Deck」でSTAGE {no}「{name}」をクリア {stars} スコア {score} #LondonTopDeck #techgym",
   "title.privacy": "プライバシーポリシー",
   "title.adSettings": "広告の設定",
   "rw.offer": "📺 広告を見て、事故の少し前からやり直す（残り{n}回）",

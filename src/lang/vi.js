@@ -68,7 +68,7 @@ export default {
   "share.x": "Đăng lên X",
   "share.copy": "Sao chép",
   "share.copied": "Đã sao chép!",
-  "share.text": "Mình vừa lái xe buýt hai tầng London! Hoàn thành MÀN {no} “{name}” trong London Top Deck {stars} Điểm {score} #LondonTopDeck",
+  "share.text": "Mình vừa lái xe buýt hai tầng London! Hoàn thành MÀN {no} “{name}” trong London Top Deck {stars} Điểm {score} #LondonTopDeck #techgym",
   "title.privacy": "Chính sách bảo mật",
   "title.adSettings": "Cài đặt quảng cáo",
   "rw.offer": "📺 Xem quảng cáo để tua về ngay trước sự cố (còn {n} lần)",

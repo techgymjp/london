@@ -68,7 +68,7 @@ export default {
   "share.x": "Auf X posten",
   "share.copy": "Kopieren",
   "share.copied": "Kopiert!",
-  "share.text": "Ich bin einen Londoner Doppeldecker gefahren! ETAPPE {no} „{name}“ in London Top Deck geschafft {stars} Punkte {score} #LondonTopDeck",
+  "share.text": "Ich bin einen Londoner Doppeldecker gefahren! ETAPPE {no} „{name}“ in London Top Deck geschafft {stars} Punkte {score} #LondonTopDeck #techgym",
   "title.privacy": "Datenschutz",
   "title.adSettings": "Werbeeinstellungen",
   "rw.offer": "📺 Werbung ansehen und kurz davor zurückspulen (noch {n})",

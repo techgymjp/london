@@ -68,7 +68,7 @@ export default {
   "share.x": "X'te paylaş",
   "share.copy": "Kopyala",
   "share.copied": "Kopyalandı!",
-  "share.text": "Londra'nın çift katlı otobüsünü sürdüm! London Top Deck'te BÖLÜM {no} “{name}” tamam {stars} Puan {score} #LondonTopDeck",
+  "share.text": "Londra'nın çift katlı otobüsünü sürdüm! London Top Deck'te BÖLÜM {no} “{name}” tamam {stars} Puan {score} #LondonTopDeck #techgym",
   "title.privacy": "Gizlilik politikası",
   "title.adSettings": "Reklam ayarları",
   "rw.offer": "📺 Reklam izle, olaydan hemen öncesine dön (kalan hak: {n})",

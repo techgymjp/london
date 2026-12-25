@@ -68,7 +68,7 @@ export default {
   "share.x": "Publier sur X",
   "share.copy": "Copier",
   "share.copied": "Copié !",
-  "share.text": "J'ai conduit un bus à impériale londonien ! ÉTAPE {no} « {name} » réussie dans London Top Deck {stars} Score {score} #LondonTopDeck",
+  "share.text": "J'ai conduit un bus à impériale londonien ! ÉTAPE {no} « {name} » réussie dans London Top Deck {stars} Score {score} #LondonTopDeck #techgym",
   "title.privacy": "Confidentialité",
   "title.adSettings": "Paramètres pub",
   "rw.offer": "📺 Regardez une pub pour revenir juste avant l'incident ({n} restant(s))",

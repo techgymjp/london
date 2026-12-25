@@ -10,7 +10,7 @@ import { Music } from './music.js';
 import { t, lang, setLang, applyStatic, onLang, setTouchMode, LANGS, stageName, stageSub, busName, busDesc, unlockText, lmName, lmNameEn, lmDesc, stopLocal } from './i18n.js';
 import { Ads, isNativeApp } from './ads.js';
 const CapApp = window.Capacitor?.Plugins?.App, CapShare = window.Capacitor?.Plugins?.Share;
-const SHARE_URL = 'https://techgym.jp/column/claude-code-game-london/'; // the URL shared from the results screen (web and app)
+const SHARE_URL = 'https://techgymjp.github.io/london/'; // the URL shared from the results screen (web and app): the web version on GitHub Pages
 
 // ---------- save data ----------
 const SAVE_KEY = 'londonTopDeck.v1';

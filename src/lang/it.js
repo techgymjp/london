@@ -68,7 +68,7 @@ export default {
   "share.x": "Pubblica su X",
   "share.copy": "Copia",
   "share.copied": "Copiato!",
-  "share.text": "Ho guidato un autobus a due piani di Londra! Ho completato il LIVELLO {no} «{name}» in London Top Deck {stars} Punteggio {score} #LondonTopDeck",
+  "share.text": "Ho guidato un autobus a due piani di Londra! Ho completato il LIVELLO {no} «{name}» in London Top Deck {stars} Punteggio {score} #LondonTopDeck #techgym",
   "title.privacy": "Privacy",
   "title.adSettings": "Impostazioni annunci",
   "rw.offer": "📺 Guarda un annuncio per tornare a poco prima dell'incidente (ne restano {n})",

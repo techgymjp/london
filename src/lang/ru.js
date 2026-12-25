@@ -68,7 +68,7 @@ export default {
   "share.x": "Опубликовать в X",
   "share.copy": "Копировать",
   "share.copied": "Скопировано!",
-  "share.text": "За рулём лондонского двухэтажного автобуса! ЭТАП {no} «{name}» пройден в London Top Deck {stars} Очки: {score} #LondonTopDeck",
+  "share.text": "За рулём лондонского двухэтажного автобуса! ЭТАП {no} «{name}» пройден в London Top Deck {stars} Очки: {score} #LondonTopDeck #techgym",
   "title.privacy": "Политика конфиденциальности",
   "title.adSettings": "Настройки рекламы",
   "rw.offer": "📺 Посмотрите рекламу, чтобы вернуться на момент до происшествия (осталось: {n})",
